@@ -1,0 +1,1459 @@
+{
+  "model": "whisper-large-v3",
+  "duration": 77.480001536,
+  "text": " Lihat dek jalan raya ini, terbentang ratusan meter di atas laut, dilalui truk puluhan ton tanpa satu pun tiang penyangga di tengah. Bagaimana bisa? Saat truk melintas, dek baja melendut tipis ke bawah. Beratnya langsung ditangkap di retan kabel penggantung vertikal, lalu ditarik lurus ke atas sebagai gaya tarik murni. Seluruh tarikan itu terkumpul di dua kabel utama raksasa Di balik pelindungnya, ribuan kawat baja halus tersusun rapat sejajar Bentuk parabolanya mengubah beban jalan menjadi tarikan rata di sepanjang bentang Di puncak menara, dudukan baja mengarahkan tarikan tadi lurus ke bawah Menara pun menanggung gaya tekan besar Meneruskan beban menembus laut hingga ke fondasi beton yang bertumpu di batuan dasar Di kedua tebing, ujung kabel utama dipecah melebar dan dikunci ke dalam blok beton jangkar raksasa Bobot mati inilah yang menahan tarikan horizontal agar menara tidak melengkung ke tengah Tantangan terakhir datang dari angin kencang Dek berbentuk tumpul dapat memicu pusaran udara yang memuntir jalan Karena itu, dek modern dibuat meruncing seperti sayap pesawat Membelah angin dengan mulus sehingga gaya tarik dan tekan tetap seimbang",
+  "words": [
+    {
+      "word": "Lihat",
+      "start": 0,
+      "end": 0.28
+    },
+    {
+      "word": "dek",
+      "start": 0.28,
+      "end": 0.44
+    },
+    {
+      "word": "jalan",
+      "start": 0.44,
+      "end": 0.74
+    },
+    {
+      "word": "raya",
+      "start": 0.74,
+      "end": 0.96
+    },
+    {
+      "word": "ini,",
+      "start": 0.96,
+      "end": 1.88
+    },
+    {
+      "word": "terbentang",
+      "start": 1.88,
+      "end": 2.5
+    },
+    {
+      "word": "ratusan",
+      "start": 2.5,
+      "end": 2.92
+    },
+    {
+      "word": "meter",
+      "start": 2.92,
+      "end": 3.36
+    },
+    {
+      "word": "di",
+      "start": 3.36,
+      "end": 3.62
+    },
+    {
+      "word": "atas",
+      "start": 3.62,
+      "end": 3.78
+    },
+    {
+      "word": "laut,",
+      "start": 3.78,
+      "end": 4.66
+    },
+    {
+      "word": "dilalui",
+      "start": 4.66,
+      "end": 4.98
+    },
+    {
+      "word": "truk",
+      "start": 4.98,
+      "end": 5.2
+    },
+    {
+      "word": "puluhan",
+      "start": 5.2,
+      "end": 5.74
+    },
+    {
+      "word": "ton",
+      "start": 5.74,
+      "end": 6.12
+    },
+    {
+      "word": "tanpa",
+      "start": 6.12,
+      "end": 6.9
+    },
+    {
+      "word": "satu",
+      "start": 6.9,
+      "end": 7.3
+    },
+    {
+      "word": "pun",
+      "start": 7.3,
+      "end": 7.5
+    },
+    {
+      "word": "tiang",
+      "start": 7.5,
+      "end": 7.66
+    },
+    {
+      "word": "penyangga",
+      "start": 7.66,
+      "end": 8
+    },
+    {
+      "word": "di",
+      "start": 8,
+      "end": 8.18
+    },
+    {
+      "word": "tengah.",
+      "start": 8.18,
+      "end": 9
+    },
+    {
+      "word": "Bagaimana",
+      "start": 9,
+      "end": 9.38
+    },
+    {
+      "word": "bisa?",
+      "start": 9.38,
+      "end": 10.12
+    },
+    {
+      "word": "Saat",
+      "start": 12.28,
+      "end": 12.56
+    },
+    {
+      "word": "truk",
+      "start": 12.56,
+      "end": 12.74
+    },
+    {
+      "word": "melintas,",
+      "start": 12.74,
+      "end": 13.66
+    },
+    {
+      "word": "dek",
+      "start": 13.66,
+      "end": 13.76
+    },
+    {
+      "word": "baja",
+      "start": 13.76,
+      "end": 14.02
+    },
+    {
+      "word": "melendut",
+      "start": 14.02,
+      "end": 14.4
+    },
+    {
+      "word": "tipis",
+      "start": 14.4,
+      "end": 14.76
+    },
+    {
+      "word": "ke",
+      "start": 14.76,
+      "end": 14.92
+    },
+    {
+      "word": "bawah.",
+      "start": 14.92,
+      "end": 15.76
+    },
+    {
+      "word": "Beratnya",
+      "start": 15.76,
+      "end": 16.12
+    },
+    {
+      "word": "langsung",
+      "start": 16.12,
+      "end": 16.46
+    },
+    {
+      "word": "ditangkap",
+      "start": 16.46,
+      "end": 16.84
+    },
+    {
+      "word": "di",
+      "start": 16.84,
+      "end": 16.96
+    },
+    {
+      "word": "retan",
+      "start": 16.96,
+      "end": 17.16
+    },
+    {
+      "word": "kabel",
+      "start": 17.16,
+      "end": 17.42
+    },
+    {
+      "word": "penggantung",
+      "start": 17.42,
+      "end": 17.86
+    },
+    {
+      "word": "vertikal,",
+      "start": 17.86,
+      "end": 18.88
+    },
+    {
+      "word": "lalu",
+      "start": 18.88,
+      "end": 19.02
+    },
+    {
+      "word": "ditarik",
+      "start": 19.02,
+      "end": 19.36
+    },
+    {
+      "word": "lurus",
+      "start": 19.36,
+      "end": 19.66
+    },
+    {
+      "word": "ke",
+      "start": 19.66,
+      "end": 19.84
+    },
+    {
+      "word": "atas",
+      "start": 19.84,
+      "end": 20
+    },
+    {
+      "word": "sebagai",
+      "start": 20,
+      "end": 20.34
+    },
+    {
+      "word": "gaya",
+      "start": 20.34,
+      "end": 20.72
+    },
+    {
+      "word": "tarik",
+      "start": 20.72,
+      "end": 21.04
+    },
+    {
+      "word": "murni.",
+      "start": 21.04,
+      "end": 21.4
+    },
+    {
+      "word": "Seluruh",
+      "start": 21.4,
+      "end": 24
+    },
+    {
+      "word": "tarikan",
+      "start": 24,
+      "end": 24.32
+    },
+    {
+      "word": "itu",
+      "start": 24.32,
+      "end": 24.56
+    },
+    {
+      "word": "terkumpul",
+      "start": 24.56,
+      "end": 25.16
+    },
+    {
+      "word": "di",
+      "start": 25.16,
+      "end": 25.32
+    },
+    {
+      "word": "dua",
+      "start": 25.32,
+      "end": 25.44
+    },
+    {
+      "word": "kabel",
+      "start": 25.44,
+      "end": 25.72
+    },
+    {
+      "word": "utama",
+      "start": 25.72,
+      "end": 26.06
+    },
+    {
+      "word": "raksasa",
+      "start": 26.06,
+      "end": 26.52
+    },
+    {
+      "word": "Di",
+      "start": 27.18,
+      "end": 27.38
+    },
+    {
+      "word": "balik",
+      "start": 27.38,
+      "end": 27.56
+    },
+    {
+      "word": "pelindungnya,",
+      "start": 27.56,
+      "end": 28.66
+    },
+    {
+      "word": "ribuan",
+      "start": 28.66,
+      "end": 28.9
+    },
+    {
+      "word": "kawat",
+      "start": 28.9,
+      "end": 29.16
+    },
+    {
+      "word": "baja",
+      "start": 29.16,
+      "end": 29.44
+    },
+    {
+      "word": "halus",
+      "start": 29.44,
+      "end": 29.8
+    },
+    {
+      "word": "tersusun",
+      "start": 29.8,
+      "end": 30.3
+    },
+    {
+      "word": "rapat",
+      "start": 30.3,
+      "end": 30.8
+    },
+    {
+      "word": "sejajar",
+      "start": 30.8,
+      "end": 31.3
+    },
+    {
+      "word": "Bentuk",
+      "start": 32.22,
+      "end": 32.54
+    },
+    {
+      "word": "parabolanya",
+      "start": 32.54,
+      "end": 33.08
+    },
+    {
+      "word": "mengubah",
+      "start": 33.08,
+      "end": 33.42
+    },
+    {
+      "word": "beban",
+      "start": 33.42,
+      "end": 33.66
+    },
+    {
+      "word": "jalan",
+      "start": 33.66,
+      "end": 33.94
+    },
+    {
+      "word": "menjadi",
+      "start": 33.94,
+      "end": 34.22
+    },
+    {
+      "word": "tarikan",
+      "start": 34.22,
+      "end": 34.72
+    },
+    {
+      "word": "rata",
+      "start": 34.72,
+      "end": 35.04
+    },
+    {
+      "word": "di",
+      "start": 35.04,
+      "end": 35.24
+    },
+    {
+      "word": "sepanjang",
+      "start": 35.24,
+      "end": 35.84
+    },
+    {
+      "word": "bentang",
+      "start": 35.84,
+      "end": 36.26
+    },
+    {
+      "word": "Di",
+      "start": 38.16,
+      "end": 38.38
+    },
+    {
+      "word": "puncak",
+      "start": 38.38,
+      "end": 38.64
+    },
+    {
+      "word": "menara,",
+      "start": 38.64,
+      "end": 39.52
+    },
+    {
+      "word": "dudukan",
+      "start": 39.52,
+      "end": 39.76
+    },
+    {
+      "word": "baja",
+      "start": 39.76,
+      "end": 40
+    },
+    {
+      "word": "mengarahkan",
+      "start": 40,
+      "end": 40.48
+    },
+    {
+      "word": "tarikan",
+      "start": 40.48,
+      "end": 40.74
+    },
+    {
+      "word": "tadi",
+      "start": 40.74,
+      "end": 40.98
+    },
+    {
+      "word": "lurus",
+      "start": 40.98,
+      "end": 41.38
+    },
+    {
+      "word": "ke",
+      "start": 41.38,
+      "end": 41.56
+    },
+    {
+      "word": "bawah",
+      "start": 41.56,
+      "end": 41.84
+    },
+    {
+      "word": "Menara",
+      "start": 42.54,
+      "end": 42.88
+    },
+    {
+      "word": "pun",
+      "start": 42.88,
+      "end": 43
+    },
+    {
+      "word": "menanggung",
+      "start": 43,
+      "end": 43.4
+    },
+    {
+      "word": "gaya",
+      "start": 43.4,
+      "end": 43.62
+    },
+    {
+      "word": "tekan",
+      "start": 43.62,
+      "end": 43.84
+    },
+    {
+      "word": "besar",
+      "start": 43.84,
+      "end": 44.2
+    },
+    {
+      "word": "Meneruskan",
+      "start": 43.72,
+      "end": 45.38
+    },
+    {
+      "word": "beban",
+      "start": 45.38,
+      "end": 45.62
+    },
+    {
+      "word": "menembus",
+      "start": 45.62,
+      "end": 45.98
+    },
+    {
+      "word": "laut",
+      "start": 45.98,
+      "end": 46.22
+    },
+    {
+      "word": "hingga",
+      "start": 46.22,
+      "end": 46.58
+    },
+    {
+      "word": "ke",
+      "start": 46.58,
+      "end": 46.78
+    },
+    {
+      "word": "fondasi",
+      "start": 46.78,
+      "end": 47.08
+    },
+    {
+      "word": "beton",
+      "start": 47.08,
+      "end": 47.4
+    },
+    {
+      "word": "yang",
+      "start": 47.4,
+      "end": 47.58
+    },
+    {
+      "word": "bertumpu",
+      "start": 47.58,
+      "end": 48.12
+    },
+    {
+      "word": "di",
+      "start": 48.12,
+      "end": 48.32
+    },
+    {
+      "word": "batuan",
+      "start": 48.32,
+      "end": 48.56
+    },
+    {
+      "word": "dasar",
+      "start": 48.56,
+      "end": 48.96
+    },
+    {
+      "word": "Di",
+      "start": 49,
+      "end": 50.34
+    },
+    {
+      "word": "kedua",
+      "start": 50.34,
+      "end": 50.58
+    },
+    {
+      "word": "tebing,",
+      "start": 50.58,
+      "end": 51.52
+    },
+    {
+      "word": "ujung",
+      "start": 51.52,
+      "end": 51.7
+    },
+    {
+      "word": "kabel",
+      "start": 51.7,
+      "end": 51.96
+    },
+    {
+      "word": "utama",
+      "start": 51.96,
+      "end": 52.3
+    },
+    {
+      "word": "dipecah",
+      "start": 52.3,
+      "end": 52.72
+    },
+    {
+      "word": "melebar",
+      "start": 52.72,
+      "end": 53.18
+    },
+    {
+      "word": "dan",
+      "start": 53.18,
+      "end": 53.54
+    },
+    {
+      "word": "dikunci",
+      "start": 53.54,
+      "end": 54.02
+    },
+    {
+      "word": "ke",
+      "start": 54.02,
+      "end": 54.2
+    },
+    {
+      "word": "dalam",
+      "start": 54.2,
+      "end": 54.36
+    },
+    {
+      "word": "blok",
+      "start": 54.36,
+      "end": 54.54
+    },
+    {
+      "word": "beton",
+      "start": 54.54,
+      "end": 54.86
+    },
+    {
+      "word": "jangkar",
+      "start": 54.86,
+      "end": 55.22
+    },
+    {
+      "word": "raksasa",
+      "start": 55.22,
+      "end": 55.66
+    },
+    {
+      "word": "Bobot",
+      "start": 56.7,
+      "end": 57.02
+    },
+    {
+      "word": "mati",
+      "start": 57.02,
+      "end": 57.32
+    },
+    {
+      "word": "inilah",
+      "start": 57.32,
+      "end": 57.68
+    },
+    {
+      "word": "yang",
+      "start": 57.68,
+      "end": 58.06
+    },
+    {
+      "word": "menahan",
+      "start": 58.06,
+      "end": 58.32
+    },
+    {
+      "word": "tarikan",
+      "start": 58.32,
+      "end": 58.64
+    },
+    {
+      "word": "horizontal",
+      "start": 58.64,
+      "end": 59.18
+    },
+    {
+      "word": "agar",
+      "start": 59.18,
+      "end": 59.52
+    },
+    {
+      "word": "menara",
+      "start": 59.52,
+      "end": 59.92
+    },
+    {
+      "word": "tidak",
+      "start": 59.92,
+      "end": 60.18
+    },
+    {
+      "word": "melengkung",
+      "start": 60.18,
+      "end": 60.76
+    },
+    {
+      "word": "ke",
+      "start": 60.76,
+      "end": 60.96
+    },
+    {
+      "word": "tengah",
+      "start": 60.96,
+      "end": 61.24
+    },
+    {
+      "word": "Tantangan",
+      "start": 61.94,
+      "end": 62.4
+    },
+    {
+      "word": "terakhir",
+      "start": 62.4,
+      "end": 62.8
+    },
+    {
+      "word": "datang",
+      "start": 62.8,
+      "end": 63.12
+    },
+    {
+      "word": "dari",
+      "start": 63.12,
+      "end": 63.3
+    },
+    {
+      "word": "angin",
+      "start": 63.3,
+      "end": 63.64
+    },
+    {
+      "word": "kencang",
+      "start": 63.64,
+      "end": 64.06
+    },
+    {
+      "word": "Dek",
+      "start": 64.7,
+      "end": 64.92
+    },
+    {
+      "word": "berbentuk",
+      "start": 64.92,
+      "end": 65.32
+    },
+    {
+      "word": "tumpul",
+      "start": 65.32,
+      "end": 65.8
+    },
+    {
+      "word": "dapat",
+      "start": 65.8,
+      "end": 66.12
+    },
+    {
+      "word": "memicu",
+      "start": 66.12,
+      "end": 66.48
+    },
+    {
+      "word": "pusaran",
+      "start": 66.48,
+      "end": 66.92
+    },
+    {
+      "word": "udara",
+      "start": 66.92,
+      "end": 67.3
+    },
+    {
+      "word": "yang",
+      "start": 67.3,
+      "end": 67.5
+    },
+    {
+      "word": "memuntir",
+      "start": 67.5,
+      "end": 68.1
+    },
+    {
+      "word": "jalan",
+      "start": 68.1,
+      "end": 68.5
+    },
+    {
+      "word": "Karena",
+      "start": 69.18,
+      "end": 69.4
+    },
+    {
+      "word": "itu,",
+      "start": 69.4,
+      "end": 70.02
+    },
+    {
+      "word": "dek",
+      "start": 70.02,
+      "end": 70.12
+    },
+    {
+      "word": "modern",
+      "start": 70.12,
+      "end": 70.5
+    },
+    {
+      "word": "dibuat",
+      "start": 70.5,
+      "end": 70.86
+    },
+    {
+      "word": "meruncing",
+      "start": 70.86,
+      "end": 71.42
+    },
+    {
+      "word": "seperti",
+      "start": 71.42,
+      "end": 71.78
+    },
+    {
+      "word": "sayap",
+      "start": 71.78,
+      "end": 72.02
+    },
+    {
+      "word": "pesawat",
+      "start": 72.02,
+      "end": 72.32
+    },
+    {
+      "word": "Membelah",
+      "start": 72.3,
+      "end": 73.14
+    },
+    {
+      "word": "angin",
+      "start": 73.14,
+      "end": 73.5
+    },
+    {
+      "word": "dengan",
+      "start": 73.5,
+      "end": 73.82
+    },
+    {
+      "word": "mulus",
+      "start": 73.82,
+      "end": 74.24
+    },
+    {
+      "word": "sehingga",
+      "start": 74.24,
+      "end": 74.8
+    },
+    {
+      "word": "gaya",
+      "start": 74.8,
+      "end": 75.02
+    },
+    {
+      "word": "tarik",
+      "start": 75.02,
+      "end": 75.46
+    },
+    {
+      "word": "dan",
+      "start": 75.46,
+      "end": 75.7
+    },
+    {
+      "word": "tekan",
+      "start": 75.7,
+      "end": 76.06
+    },
+    {
+      "word": "tetap",
+      "start": 76.06,
+      "end": 76.54
+    },
+    {
+      "word": "seimbang",
+      "start": 76.54,
+      "end": 76.94
+    }
+  ],
+  "segments": [
+    {
+      "id": 0,
+      "seek": 0,
+      "start": 0,
+      "end": 9.639999,
+      "text": " Lihat dek jalan raya ini, terbentang ratusan meter di atas laut, dilalui truk puluhan ton tanpa satu pun tiang penyangga di tengah. Bagaimana bisa?",
+      "tokens": [
+        50365,
+        441,
+        41650,
+        368,
+        74,
+        361,
+        14163,
+        367,
+        4427,
+        7408,
+        11,
+        1796,
+        65,
+        317,
+        656,
+        5937,
+        39634,
+        9255,
+        1026,
+        412,
+        296,
+        44330,
+        11,
+        11504,
+        304,
+        3077,
+        504,
+        2034,
+        8331,
+        24729,
+        2952,
+        7603,
+        4306,
+        27679,
+        4468,
+        8757,
+        656,
+        3435,
+        23594,
+        3680,
+        1026,
+        10370,
+        545,
+        13,
+        363,
+        9286,
+        36497,
+        14386,
+        30,
+        50847
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.089211755,
+      "compression_ratio": 1.5686275,
+      "no_speech_prob": 0.00020194054
+    },
+    {
+      "id": 1,
+      "seek": 0,
+      "start": 11.92,
+      "end": 21.4,
+      "text": " Saat truk melintas, dek baja melendut tipis ke bawah. Beratnya langsung ditangkap di retan kabel penggantung vertikal, lalu ditarik lurus ke atas sebagai gaya tarik murni.",
+      "tokens": [
+        50961,
+        6299,
+        267,
+        504,
+        2034,
+        4795,
+        686,
+        296,
+        11,
+        368,
+        74,
+        49427,
+        4795,
+        521,
+        325,
+        4125,
+        271,
+        803,
+        40463,
+        545,
+        13,
+        5637,
+        267,
+        7457,
+        2265,
+        32052,
+        6176,
+        656,
+        34334,
+        1026,
+        1533,
+        282,
+        350,
+        18657,
+        17289,
+        70,
+        394,
+        1063,
+        6509,
+        41216,
+        11,
+        287,
+        4929,
+        274,
+        3981,
+        1035,
+        35583,
+        301,
+        803,
+        412,
+        296,
+        48246,
+        290,
+        4427,
+        3112,
+        1035,
+        275,
+        925,
+        72,
+        13,
+        51435
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.089211755,
+      "compression_ratio": 1.5686275,
+      "no_speech_prob": 0.00020194054
+    },
+    {
+      "id": 2,
+      "seek": 2140,
+      "start": 21.4,
+      "end": 26.539999,
+      "text": " Seluruh tarikan itu terkumpul di dua kabel utama raksasa",
+      "tokens": [
+        50365,
+        10736,
+        374,
+        3232,
+        3112,
+        16048,
+        9032,
+        1796,
+        74,
+        1420,
+        425,
+        1026,
+        40173,
+        350,
+        18657,
+        2839,
+        2404,
+        367,
+        5461,
+        9994,
+        50622
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.07912847,
+      "compression_ratio": 1.6833333,
+      "no_speech_prob": 0.007118225
+    },
+    {
+      "id": 3,
+      "seek": 2140,
+      "start": 26.539999,
+      "end": 31.32,
+      "text": " Di balik pelindungnya, ribuan kawat baja halus tersusun rapat sejajar",
+      "tokens": [
+        50622,
+        8789,
+        3119,
+        1035,
+        6178,
+        41442,
+        7457,
+        11,
+        9162,
+        6139,
+        350,
+        38036,
+        49427,
+        7523,
+        301,
+        256,
+        433,
+        301,
+        409,
+        5099,
+        267,
+        369,
+        73,
+        1805,
+        289,
+        50861
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.07912847,
+      "compression_ratio": 1.6833333,
+      "no_speech_prob": 0.007118225
+    },
+    {
+      "id": 4,
+      "seek": 2140,
+      "start": 31.32,
+      "end": 36.28,
+      "text": " Bentuk parabolanya mengubah beban jalan menjadi tarikan rata di sepanjang bentang",
+      "tokens": [
+        50861,
+        28894,
+        2034,
+        971,
+        14923,
+        8791,
+        15330,
+        836,
+        545,
+        312,
+        5144,
+        361,
+        14163,
+        39964,
+        3112,
+        16048,
+        367,
+        3274,
+        1026,
+        369,
+        6040,
+        26925,
+        14075,
+        656,
+        51109
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.07912847,
+      "compression_ratio": 1.6833333,
+      "no_speech_prob": 0.007118225
+    },
+    {
+      "id": 5,
+      "seek": 2140,
+      "start": 36.28,
+      "end": 41.879997,
+      "text": " Di puncak menara, dudukan baja mengarahkan tarikan tadi lurus ke bawah",
+      "tokens": [
+        51109,
+        8789,
+        4468,
+        27481,
+        1706,
+        2419,
+        11,
+        38512,
+        22324,
+        49427,
+        15330,
+        34420,
+        5225,
+        3112,
+        16048,
+        42953,
+        35583,
+        301,
+        803,
+        40463,
+        545,
+        51389
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.07912847,
+      "compression_ratio": 1.6833333,
+      "no_speech_prob": 0.007118225
+    },
+    {
+      "id": 6,
+      "seek": 2140,
+      "start": 41.879997,
+      "end": 44.219997,
+      "text": " Menara pun menanggung gaya tekan besar",
+      "tokens": [
+        51389,
+        6685,
+        2419,
+        4468,
+        1706,
+        656,
+        70,
+        1063,
+        290,
+        4427,
+        535,
+        5225,
+        48327,
+        51506
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.07912847,
+      "compression_ratio": 1.6833333,
+      "no_speech_prob": 0.007118225
+    },
+    {
+      "id": 7,
+      "seek": 2140,
+      "start": 44.219997,
+      "end": 49,
+      "text": " Meneruskan beban menembus laut hingga ke fondasi beton yang bertumpu di batuan dasar",
+      "tokens": [
+        51506,
+        6685,
+        37287,
+        5225,
+        312,
+        5144,
+        1706,
+        443,
+        21441,
+        44330,
+        24895,
+        3680,
+        803,
+        9557,
+        8483,
+        778,
+        266,
+        5581,
+        50098,
+        1420,
+        84,
+        1026,
+        7362,
+        6139,
+        1482,
+        289,
+        51745
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.07912847,
+      "compression_ratio": 1.6833333,
+      "no_speech_prob": 0.007118225
+    },
+    {
+      "id": 8,
+      "seek": 4900,
+      "start": 49,
+      "end": 55.68,
+      "text": " Di kedua tebing, ujung kabel utama dipecah melebar dan dikunci ke dalam blok beton jangkar raksasa",
+      "tokens": [
+        50365,
+        8789,
+        42472,
+        4398,
+        535,
+        4324,
+        11,
+        344,
+        29773,
+        350,
+        18657,
+        2839,
+        2404,
+        1026,
+        494,
+        496,
+        71,
+        385,
+        306,
+        5356,
+        3277,
+        1026,
+        74,
+        11228,
+        803,
+        23063,
+        888,
+        453,
+        778,
+        266,
+        361,
+        656,
+        12303,
+        367,
+        5461,
+        9994,
+        50699
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.06375214,
+      "compression_ratio": 1.6329588,
+      "no_speech_prob": 0.000008523464
+    },
+    {
+      "id": 9,
+      "seek": 4900,
+      "start": 55.68,
+      "end": 61.36,
+      "text": " Bobot mati inilah yang menahan tarikan horizontal agar menara tidak melengkung ke tengah",
+      "tokens": [
+        50699,
+        6085,
+        310,
+        3803,
+        72,
+        294,
+        45014,
+        5581,
+        1706,
+        21436,
+        3112,
+        16048,
+        12750,
+        623,
+        289,
+        1706,
+        2419,
+        18943,
+        4795,
+        1501,
+        40100,
+        803,
+        10370,
+        545,
+        50983
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.06375214,
+      "compression_ratio": 1.6329588,
+      "no_speech_prob": 0.000008523464
+    },
+    {
+      "id": 10,
+      "seek": 4900,
+      "start": 61.36,
+      "end": 64.12,
+      "text": " Tantangan terakhir datang dari angin kencang",
+      "tokens": [
+        50983,
+        314,
+        394,
+        17017,
+        1796,
+        14532,
+        347,
+        1137,
+        656,
+        15597,
+        364,
+        1494,
+        18787,
+        66,
+        656,
+        51121
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.06375214,
+      "compression_ratio": 1.6329588,
+      "no_speech_prob": 0.000008523464
+    },
+    {
+      "id": 11,
+      "seek": 4900,
+      "start": 64.12,
+      "end": 68.52,
+      "text": " Dek berbentuk tumpul dapat memicu pusaran udara yang memuntir jalan",
+      "tokens": [
+        51121,
+        413,
+        916,
+        5948,
+        65,
+        317,
+        2034,
+        256,
+        1420,
+        425,
+        35161,
+        1334,
+        299,
+        84,
+        31252,
+        17142,
+        11727,
+        2419,
+        5581,
+        1334,
+        2760,
+        347,
+        361,
+        14163,
+        51341
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.06375214,
+      "compression_ratio": 1.6329588,
+      "no_speech_prob": 0.000008523464
+    },
+    {
+      "id": 12,
+      "seek": 4900,
+      "start": 68.52,
+      "end": 72.36,
+      "text": " Karena itu, dek modern dibuat meruncing seperti sayap pesawat",
+      "tokens": [
+        51341,
+        45724,
+        9032,
+        11,
+        368,
+        74,
+        4363,
+        23064,
+        84,
+        267,
+        3551,
+        409,
+        2175,
+        28693,
+        584,
+        569,
+        9262,
+        38036,
+        51533
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.06375214,
+      "compression_ratio": 1.6329588,
+      "no_speech_prob": 0.000008523464
+    },
+    {
+      "id": 13,
+      "seek": 4900,
+      "start": 72.36,
+      "end": 77.479996,
+      "text": " Membelah angin dengan mulus sehingga gaya tarik dan tekan tetap seimbang",
+      "tokens": [
+        51533,
+        8731,
+        5390,
+        545,
+        364,
+        1494,
+        13877,
+        14077,
+        301,
+        369,
+        571,
+        3680,
+        290,
+        4427,
+        3112,
+        1035,
+        3277,
+        535,
+        5225,
+        23319,
+        569,
+        369,
+        17306,
+        656,
+        51789
+      ],
+      "temperature": 0,
+      "avg_logprob": -0.06375214,
+      "compression_ratio": 1.6329588,
+      "no_speech_prob": 0.000008523464
+    }
+  ]
+}

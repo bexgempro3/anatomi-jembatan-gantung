@@ -1,0 +1,33 @@
+{
+  "size": "720x1280",
+  "lookdev": {
+    "out": "out/lookdev",
+    "frames": [2.4, 29.8, 47.6, 56.5, 67.2, 78.2]
+  },
+  "assets": [
+    {
+      "asset": "tower",
+      "sheet": "out/lookdev/assets-tower.jpg",
+      "views": ["front", "three-quarter", "side", "detail"],
+      "scale": 0.55
+    },
+    {
+      "asset": "cableCutaway",
+      "sheet": "out/lookdev/assets-cableCutaway.jpg",
+      "views": ["front", "three-quarter", "side", "detail"],
+      "scale": 0.55
+    },
+    {
+      "asset": "anchorage",
+      "sheet": "out/lookdev/assets-anchorage.jpg",
+      "views": ["front", "three-quarter", "side", "detail"],
+      "scale": 0.55
+    },
+    {
+      "asset": "deckSection",
+      "sheet": "out/lookdev/assets-deckSection.jpg",
+      "views": ["front", "three-quarter", "side", "detail"],
+      "scale": 0.55
+    }
+  ]
+}

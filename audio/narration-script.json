@@ -1,0 +1,31 @@
+{
+  "lang": "id",
+  "voice": "Charon",
+  "defaultStyle": "calm, clear documentary narrator",
+  "scenes": [
+    {
+      "style": "curious, grounded documentary tone",
+      "text": "Lihat dek jalan raya ini. Terbentang ratusan meter di atas laut, dilalui truk puluhan ton, tanpa satu pun tiang penyangga di tengah. Bagaimana bisa?"
+    },
+    {
+      "style": "clear, steady explanatory tone",
+      "text": "Saat truk melintas, dek baja melendut tipis ke bawah. Beratnya langsung ditangkap deretan kabel penggantung vertikal, lalu ditarik lurus ke atas sebagai gaya tarik murni."
+    },
+    {
+      "style": "focused, articulate documentary tone",
+      "text": "Seluruh tarikan itu terkumpul di dua kabel utama raksasa. Di balik pelindungnya, ribuan kawat baja halus tersusun rapat sejajar. Bentuk parabolanya mengubah beban jalan menjadi tarikan rata di sepanjang bentang."
+    },
+    {
+      "style": "firm, weighty explanatory tone",
+      "text": "Di puncak menara, dudukan baja mengarahkan tarikan tadi lurus ke bawah. Menara pun menanggung gaya tekan besar—meneruskan beban menembus laut hingga ke fondasi beton yang bertumpu di batuan dasar."
+    },
+    {
+      "style": "measured, authoritative documentary tone",
+      "text": "Di kedua tebing, ujung kabel utama dipecah melebar dan dikunci ke dalam blok beton jangkar raksasa. Bobot mati inilah yang menahan tarikan horizontal agar menara tidak melengkung ke tengah."
+    },
+    {
+      "style": "tense then calm resolving tone",
+      "text": "Tantangan terakhir datang dari angin kencang. Dek berbentuk tumpul dapat memicu pusaran udara yang memuntir jalan. <short pause> Karena itu, dek modern dibuat meruncing seperti sayap pesawat—membelah angin dengan mulus sehingga gaya tarik dan tekan tetap seimbang."
+    }
+  ]
+}
