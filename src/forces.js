@@ -132,21 +132,23 @@ function makeArrow3D(len, colorHex) {
 export function createForceVisualizers(scene, suspXs) {
   const root = new THREE.Group();
 
-  // 1. Vertical Suspender Tension Pulse Sleeves (Cyan upward flow)
+  // 1. Vertical Suspender Tension Pulse Sleeves (Bright high-contrast Cyan upward flow visible in noon daylight)
   const suspPulseMat = makePulseMat(PALETTE.tension, { speed: 2.2, freq: 3.5, dir: 1.0 });
-  const suspPulseGeo = new THREE.CylinderGeometry(0.28, 0.28, 1.0, 10, 1, true);
+  suspPulseMat.blending = THREE.NormalBlending;
+  const suspPulseGeo = new THREE.CylinderGeometry(0.42, 0.42, 1.0, 10, 1, true);
   const suspPulseMesh = new THREE.InstancedMesh(suspPulseGeo, suspPulseMat, suspXs.length * 2);
   suspPulseMesh.visible = false;
   root.add(suspPulseMesh);
 
-  // 2. Main Parabolic Cable Tension Flow Sleeves (Cyan outward flow from mid-span to both ends)
+  // 2. Main Parabolic Cable Tension Flow Sleeves (Crisp luminous Cyan outward flow clearly legible in bright daylight)
   const mainPulseMat = makePulseMat(PALETTE.tension, { speed: 2.0, freq: 14.0, dir: 1.0 });
+  mainPulseMat.blending = THREE.NormalBlending;
   const cableXs = [];
   for (let x = -GEO.SPLAY_X; x <= GEO.SPLAY_X + 0.01; x += 6.0) {
     cableXs.push(Math.min(GEO.SPLAY_X, x));
   }
   const mainSegsPerSide = cableXs.length - 1;
-  const mainPulseGeo = new THREE.CylinderGeometry(0.84, 0.84, 1.0, 12, 1, true);
+  const mainPulseGeo = new THREE.CylinderGeometry(1.06, 1.06, 1.0, 12, 1, true);
   const mainPulseMesh = new THREE.InstancedMesh(mainPulseGeo, mainPulseMat, mainSegsPerSide * 2);
   mainPulseMesh.visible = false;
   root.add(mainPulseMesh);
@@ -315,7 +317,7 @@ export function createForceVisualizers(scene, suspXs) {
           const x0 = cableXs[i];
           const x1 = cableXs[i + 1];
           // Don't obscure open cable wires during macro peel-away!
-          if (sz > 0 && state.cablePeel > 0.12 && x0 >= -29 && x1 <= -19) {
+          if (sz > 0 && (state.shotId === "S5" || state.cablePeel > 0.05) && x0 >= -27 && x1 <= -16) {
             _mat4.compose(_p0.set(0, -500, 0), _quat.identity(), _scale.set(0.0001, 0.0001, 0.0001));
             mainPulseMesh.setMatrixAt(idx++, _mat4);
             continue;

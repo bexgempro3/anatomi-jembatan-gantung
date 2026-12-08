@@ -74,6 +74,13 @@ export function groundY(x, z) {
   const terraceBlend = flatX * flatZ;
   y = lerp(y, GEO.ANCHOR_TERRACE_Y, terraceBlend);
 
+  // Carve clean coastal sightline cove in front of West Anchorage (+Z side) so S9 camera never clips cliff!
+  if (x < -150 && z > 10) {
+    const coveX = smoothstep(-152, -168, x) * (1 - smoothstep(-212, -234, x));
+    const coveZ = smoothstep(10, 16, z) * (1 - smoothstep(46, 68, z));
+    y = lerp(y, 6.5, coveX * coveZ);
+  }
+
   // Roadway approach cut behind anchorage (|x| > 226, |z| < 11) cleanly meets DECK_Y
   const roadCutX = smoothstep(224, 238, ax);
   const roadCutZ = 1 - smoothstep(9, 16, az);
@@ -303,8 +310,8 @@ export const CALLOUTS = [
     end: 22.8,
     title: "KABEL PENGGANTUNG",
     sub: "Gaya tarik vertikal ke atas",
-    anchor: [-5, 36.2, 7.6],
-    boxNorm: [0.54, 0.24],
+    anchor: [-55, 43.0, 7.6],
+    boxNorm: [0.46, 0.22],
     accent: "#22D3EE",
   },
   {
@@ -313,8 +320,8 @@ export const CALLOUTS = [
     end: 31.9,
     title: "RIBUAN KAWAT BAJA",
     sub: "Tersusun sejajar berdaya tarik tinggi",
-    anchor: [-24, cableBaseY(-24) + 0.5, 7.6],
-    boxNorm: [0.5, 0.22],
+    anchor: [-22, cableBaseY(-22) + 0.5, 7.6],
+    boxNorm: [0.46, 0.22],
     accent: "#22D3EE",
   },
   {
@@ -323,8 +330,8 @@ export const CALLOUTS = [
     end: 37.6,
     title: "KURVA PARABOLA",
     sub: "Membagi beban jalan secara merata",
-    anchor: [-45, cableBaseY(-45), 7.6],
-    boxNorm: [0.5, 0.21],
+    anchor: [-20, cableBaseY(-20), 7.6],
+    boxNorm: [0.46, 0.21],
     accent: "#22D3EE",
   },
   {

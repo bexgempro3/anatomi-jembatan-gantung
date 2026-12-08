@@ -52,42 +52,42 @@ export function updateCamera(cam, state) {
     }
 
     case "S3": {
-      // Roadway eye-level tracking alongside lead heavy semi-truck showing elastic deck sag
+      // Roadway eye-level tracking alongside lead heavy semi-truck showing elastic deck sag with clean breathing room
       const tx = leadTruckX;
       const e = easeOutCubic(shotU);
-      const cx = tx + lerp(16.5, 11.5, e);
-      const cy = lerp(34.6, 32.4, e);
-      const cz = lerp(21.5, 16.5, e);
-      cam.fov = lerp(46, 44, e);
+      const cx = tx + lerp(18.0, 13.5, e);
+      const cy = lerp(34.8, 32.8, e);
+      const cz = lerp(24.5, 20.5, e);
+      cam.fov = lerp(48, 45, e);
       cam.position.set(cx, cy, cz);
-      cam.lookAt(tx + 1.0, lerp(31.4, 30.2, e), 2.5);
+      cam.lookAt(tx + 2.2, lerp(31.2, 30.2, e), 2.5);
       cam.updateProjectionMatrix();
       break;
     }
 
     case "S4": {
-      // Low-to-high upward tilt along taut vertical suspender ropes glowing Cyan
+      // Low-to-high upward tilt along tall 25m vertical suspenders at West quarter-span (x = -55, cable at y = 55m!)
       setShotCam(
         cam,
-        -16, 33.0, 23.5,
-        -22, 42.5, 25.5,
-        -4, 34.5, 7.6,
-        -8, 52.0, 7.6,
+        -38, 32.5, 28.0,
+        -44, 43.0, 32.0,
+        -55, 36.0, 7.6,
+        -58, 48.0, 7.6,
         shotU,
-        52, 48
+        54, 52
       );
       break;
     }
 
     case "S5": {
-      // Macro cutaway on front main cable at x = -24, z = 7.6 as wrapping peels open
-      const cy = cableBaseY(-24);
+      // Macro cutaway on front main cable centered at x = -22, z = 7.6 as solid wrapping sleeve slides open
+      const cy = cableBaseY(-22);
       setShotCam(
         cam,
-        -31.0, cy + 1.6, 19.0,
-        -24.8, cy + 0.6, 15.6,
-        -24.2, cy + 0.1, 7.6,
-        -23.4, cy + 0.0, 7.6,
+        -28.5, cy + 1.5, 19.2,
+        -22.4, cy + 0.6, 15.8,
+        -22.2, cy + 0.1, 7.6,
+        -21.6, cy + 0.0, 7.6,
         shotU,
         42, 36
       );
@@ -138,11 +138,11 @@ export function updateCamera(cam, state) {
     }
 
     case "S9": {
-      // Golden-hour Cliffside Earth-Slice revealing splay saddle, fanned strands, and traffic rolling cleanly ON TOP
+      // Golden-hour Cliffside Earth-Slice inside clear coastal sightline corridor (zero cliff occlusion!)
       setShotCam(
         cam,
-        -176, 27.0, 52.0,
-        -201, 18.8, 35.5,
+        -180, 25.5, 36.0,
+        -201, 18.8, 33.5,
         -204, 18.5, 6.5,
         -205, 18.0, 6.5,
         shotU,

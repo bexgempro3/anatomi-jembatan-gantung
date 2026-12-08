@@ -851,14 +851,15 @@ export function createBridge(scene, tex) {
     }
 
     // 2. Update Twin Dynamic Parabolic Main Cables
+    const showMacro = state.shotId === "S5" || state.cablePeel > 0.01;
     let cIdx = 0;
     for (const sz of [-1, 1]) {
       const z = sz * GEO.CABLE_Z;
       for (let i = 0; i < cableSegsPerSide; i++) {
         const x0 = cableXs[i];
         const x1 = cableXs[i + 1];
-        // Hide the single normal cable segment occupied by the hero macro cutaway during S5 peel!
-        const isCutZone = sz > 0 && state.cablePeel > 0.01 && x0 >= -28.5 && x1 <= -19.5;
+        // Hide standard cable segments occupied by hero macro cutaway whenever macro is active (zero Z-fighting!)
+        const isCutZone = sz > 0 && showMacro && x0 >= -26.5 && x1 <= -16.5;
         if (isCutZone) {
           _scale.set(0.0001, 0.0001, 0.0001);
           _mat4.compose(_p0.set(0, -500, 0), _quat.identity(), _scale);
@@ -878,11 +879,11 @@ export function createBridge(scene, tex) {
     }
     cableMesh.instanceMatrix.needsUpdate = true;
 
-    // 3. Update Hero Macro Cable Cutaway pose & peel animation (aligned to cable tangent at x = -24)
-    const cutX = -24.0;
+    // 3. Update Hero Macro Cable Cutaway pose & peel animation (clamp collar sits cleanly at x = -25.0!)
+    const cutX = -21.95;
     const cutY = cableYAt(cutX, t);
     const cutSlope = (cableYAt(cutX + 1.0, t) - cableYAt(cutX - 1.0, t)) * 0.5;
-    cableCutaway.group.visible = state.shotId === "S5" || state.cablePeel > 0.01;
+    cableCutaway.group.visible = showMacro;
     cableCutaway.group.position.set(cutX, cutY, GEO.CABLE_Z);
     cableCutaway.group.rotation.set(0, 0, Math.atan(cutSlope));
     cableCutaway.setPeel(state.cablePeel);
@@ -900,12 +901,17 @@ export function createBridge(scene, tex) {
         const deckEdgeY = dy - 0.55 + Math.sin(twist) * z;
         const slope = (cableYAt(x + 1.0, t) - cableYAt(x - 1.0, t)) * 0.5;
 
-        // Clamp aligned to cable tangent
-        _dir.set(1, slope, 0).normalize();
-        _quat.setFromUnitVectors(_up, _dir);
-        _scale.set(1, 1, 1);
-        _mat4.compose(_p0.set(x, cy, z), _quat, _scale);
-        clampMesh.setMatrixAt(clIdx++, _mat4);
+        // Hide overlapping standard clamp at x = -25 (+Z) when macro hero clamp replaces it (zero Z-fighting!)
+        if (showMacro && sz > 0 && Math.abs(x + 25) < 1.0) {
+          _mat4.compose(_p0.set(0, -500, 0), _quat.identity(), _scale.set(0.0001, 0.0001, 0.0001));
+          clampMesh.setMatrixAt(clIdx++, _mat4);
+        } else {
+          _dir.set(1, slope, 0).normalize();
+          _quat.setFromUnitVectors(_up, _dir);
+          _scale.set(1, 1, 1);
+          _mat4.compose(_p0.set(x, cy, z), _quat, _scale);
+          clampMesh.setMatrixAt(clIdx++, _mat4);
+        }
 
         // Paired vertical suspender wire ropes connecting cable band -> deck edge
         const ropeLen = Math.max(0.5, cy - deckEdgeY);
