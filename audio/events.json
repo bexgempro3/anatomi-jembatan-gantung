@@ -1,0 +1,276 @@
+{
+  "dur": 81,
+  "ev": [
+    {
+      "t": 0,
+      "d": 12.75,
+      "type": "amb_morning_bay",
+      "v": 1
+    },
+    {
+      "t": 1.4,
+      "d": 2.6,
+      "type": "ship_horn",
+      "v": 0.72,
+      "pan": -0.25
+    },
+    {
+      "t": 5.4,
+      "d": 4.5,
+      "type": "traffic_enter",
+      "v": 0.78,
+      "pan": -0.15
+    },
+    {
+      "t": 6,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": 0.01
+    },
+    {
+      "t": 8.6,
+      "d": 2.2,
+      "type": "deck_load_sag",
+      "v": 0.7,
+      "pan": 0
+    },
+    {
+      "t": 12.15,
+      "d": 33.4,
+      "type": "amb_day_span",
+      "v": 1
+    },
+    {
+      "t": 12.8,
+      "d": 3.4,
+      "type": "truck_pass",
+      "v": 0.88,
+      "pan": 0
+    },
+    {
+      "t": 14.3,
+      "d": 2,
+      "type": "deck_load_sag",
+      "v": 0.82,
+      "pan": 0
+    },
+    {
+      "t": 16.7,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": -0.03
+    },
+    {
+      "t": 16.8,
+      "d": 2.4,
+      "type": "tension_suspender",
+      "v": 0.85,
+      "pan": -0.2
+    },
+    {
+      "t": 18.4,
+      "d": 2.2,
+      "type": "tension_suspender",
+      "v": 0.8,
+      "pan": 0.18
+    },
+    {
+      "t": 20.1,
+      "d": 2,
+      "type": "tension_suspender",
+      "v": 0.9,
+      "pan": 0
+    },
+    {
+      "t": 24.1,
+      "d": 2.8,
+      "type": "tension_main",
+      "v": 0.78,
+      "pan": -0.1
+    },
+    {
+      "t": 27.3,
+      "d": 1.9,
+      "type": "cutaway_peel",
+      "v": 0.9,
+      "pan": 0
+    },
+    {
+      "t": 28.1,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": -0.03
+    },
+    {
+      "t": 29.2,
+      "d": 2.8,
+      "type": "tension_main",
+      "v": 0.85,
+      "pan": 0.15
+    },
+    {
+      "t": 32.5,
+      "d": 4.2,
+      "type": "parabola_sweep",
+      "v": 0.82,
+      "pan": 0
+    },
+    {
+      "t": 33.1,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": -0.03
+    },
+    {
+      "t": 38.6,
+      "d": 3.2,
+      "type": "saddle_redirect",
+      "v": 0.88,
+      "pan": -0.1
+    },
+    {
+      "t": 39.2,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": 0.01
+    },
+    {
+      "t": 42.6,
+      "d": 3.5,
+      "type": "compression_tower",
+      "v": 0.92,
+      "pan": 0
+    },
+    {
+      "t": 45.1,
+      "d": 5.5,
+      "type": "amb_underwater",
+      "v": 1
+    },
+    {
+      "t": 45.2,
+      "d": 1.8,
+      "type": "water_submerge",
+      "v": 0.9,
+      "pan": 0
+    },
+    {
+      "t": 45.6,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": -0.03
+    },
+    {
+      "t": 47,
+      "d": 2.6,
+      "type": "caisson_settle",
+      "v": 0.95,
+      "pan": 0
+    },
+    {
+      "t": 50.1,
+      "d": 12.4,
+      "type": "amb_day_span",
+      "v": 0.92
+    },
+    {
+      "t": 51.4,
+      "d": 2.1,
+      "type": "cutaway_slice",
+      "v": 0.92,
+      "pan": -0.1
+    },
+    {
+      "t": 53,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": -0.01
+    },
+    {
+      "t": 54,
+      "d": 3.2,
+      "type": "anchor_lock",
+      "v": 0.88,
+      "pan": 0.05
+    },
+    {
+      "t": 57.5,
+      "d": 3.4,
+      "type": "tension_main",
+      "v": 0.72,
+      "pan": 0.2
+    },
+    {
+      "t": 62,
+      "d": 6.85,
+      "type": "amb_storm_wind",
+      "v": 1
+    },
+    {
+      "t": 62.3,
+      "d": 3.2,
+      "type": "wind_gust_heavy",
+      "v": 0.95,
+      "pan": -0.2
+    },
+    {
+      "t": 65.1,
+      "d": 3.6,
+      "type": "vortex_flutter",
+      "v": 0.96,
+      "pan": 0.15
+    },
+    {
+      "t": 65.2,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": 0
+    },
+    {
+      "t": 69.5,
+      "d": 5.9,
+      "type": "amb_storm_wind",
+      "v": 0.55
+    },
+    {
+      "t": 69.5,
+      "d": 1.5,
+      "type": "airfoil_morph",
+      "v": 0.92,
+      "pan": 0
+    },
+    {
+      "t": 70.3,
+      "type": "callout_tick",
+      "v": 0.62,
+      "pan": 0
+    },
+    {
+      "t": 71.1,
+      "d": 3.6,
+      "type": "laminar_whoosh",
+      "v": 0.86,
+      "pan": 0.1
+    },
+    {
+      "t": 74.9,
+      "d": 6.1,
+      "type": "amb_twilight_calm",
+      "v": 1
+    },
+    {
+      "t": 75.5,
+      "d": 4.5,
+      "type": "equilibrium_chord",
+      "v": 0.8,
+      "pan": 0
+    },
+    {
+      "t": 78.2,
+      "d": 2.4,
+      "type": "ship_horn_far",
+      "v": 0.45,
+      "pan": 0.35
+    }
+  ]
+}
