@@ -8,8 +8,14 @@ varying vec3 vNormal;
 varying vec3 vViewDir;
 void main() {
   vUv = uv;
-  vec4 wp = modelMatrix * vec4(position, 1.0);
-  vNormal = normalize(mat3(modelMatrix) * normal);
+  vec4 localPos = vec4(position, 1.0);
+  vec3 localNorm = normal;
+  #ifdef USE_INSTANCING
+    localPos = instanceMatrix * localPos;
+    localNorm = mat3(instanceMatrix) * localNorm;
+  #endif
+  vec4 wp = modelMatrix * localPos;
+  vNormal = normalize(mat3(modelMatrix) * localNorm);
   vViewDir = normalize(cameraPosition - wp.xyz);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }
@@ -29,10 +35,10 @@ varying vec3 vViewDir;
 void main() {
   if (uIntensity <= 0.005) discard;
   float phase = vUv.y * uFreq - uTime * uSpeed * uDir;
-  float band = pow(0.5 + 0.5 * sin(phase * 6.28318), 3.0);
-  float fresnel = 0.45 + 0.55 * pow(1.0 - abs(dot(vNormal, vViewDir)), 1.6);
-  float alpha = (0.22 + 0.78 * band) * fresnel * uIntensity;
-  gl_FragColor = vec4(uColor * (1.1 + 0.7 * band), alpha);
+  float band = pow(0.5 + 0.5 * sin(phase * 6.28318), 2.6);
+  float fresnel = 0.5 + 0.5 * pow(1.0 - abs(dot(vNormal, vViewDir)), 1.4);
+  float alpha = (0.28 + 0.72 * band) * fresnel * uIntensity * 0.86;
+  gl_FragColor = vec4(uColor * (1.15 + 0.65 * band), alpha);
 }
 `;
 
@@ -135,7 +141,7 @@ export function createForceVisualizers(scene, suspXs) {
   // 1. Vertical Suspender Tension Pulse Sleeves (Bright high-contrast Cyan upward flow visible in noon daylight)
   const suspPulseMat = makePulseMat(PALETTE.tension, { speed: 2.2, freq: 3.5, dir: 1.0 });
   suspPulseMat.blending = THREE.NormalBlending;
-  const suspPulseGeo = new THREE.CylinderGeometry(0.42, 0.42, 1.0, 10, 1, true);
+  const suspPulseGeo = new THREE.CylinderGeometry(0.26, 0.26, 1.0, 10, 1, true);
   const suspPulseMesh = new THREE.InstancedMesh(suspPulseGeo, suspPulseMat, suspXs.length * 2);
   suspPulseMesh.visible = false;
   root.add(suspPulseMesh);
@@ -148,7 +154,7 @@ export function createForceVisualizers(scene, suspXs) {
     cableXs.push(Math.min(GEO.SPLAY_X, x));
   }
   const mainSegsPerSide = cableXs.length - 1;
-  const mainPulseGeo = new THREE.CylinderGeometry(1.06, 1.06, 1.0, 12, 1, true);
+  const mainPulseGeo = new THREE.CylinderGeometry(0.84, 0.84, 1.0, 12, 1, true);
   const mainPulseMesh = new THREE.InstancedMesh(mainPulseGeo, mainPulseMat, mainSegsPerSide * 2);
   mainPulseMesh.visible = false;
   root.add(mainPulseMesh);
