@@ -84,9 +84,10 @@ jobs:
           path: out/lookdev/
           retention-days: 1
 
-      - name: Export events, mix stereo audio, and render Contact-Sheet QA
+      - name: Fetch CC0 SFX, export events, mix stereo audio, and render Contact-Sheet QA
         if: inputs.task == 'audio-qa'
         run: |
+          bash scripts/fetch-sfx.sh
           node scripts/events.mjs . --size 720x1280 --angle swiftshader --out audio/events.json
           python3 audio/mix.py
           node scripts/still.mjs . --plan out/qa/plan.json --size 720x1280 --angle swiftshader

@@ -47,20 +47,21 @@ varying float vTurbulence;
 void main() {
   vUv = uv;
   vec3 p = position;
-  // Local ribbon runs along Z from -26 (windward) to +30 (leeward) across deck at z = 0
-  // uv.x goes 0 -> 1 along flow direction (+Z)
-  float lee = smoothstep(0.46, 0.62, uv.x);
-  float nearDeck = exp(-pow((uv.x - 0.48) * 6.0, 2.0));
+  // Flow travels cleanly windward (-Z, flowU=0) -> across deck (z=0, flowU=0.45) -> leeward (+Z, flowU=1.0)
+  // After rotateY(PI/2), uv.x=1 is -Z and uv.x=0 is +Z, so flowU = 1.0 - uv.x!
+  float flowU = 1.0 - uv.x;
+  float lee = smoothstep(0.44, 0.58, flowU);
+  float nearDeck = exp(-pow((flowU - 0.45) * 6.5, 2.0));
 
-  // Smooth laminar airfoil lift over nose when uBlunt -> 0
+  // Smooth laminar airfoil deflection cleanly hugging tapered nose when uBlunt -> 0
   float signY = p.y >= 0.0 ? 1.0 : -1.0;
-  float laminarDeflect = signY * nearDeck * 1.45 * (1.0 - uBlunt * 0.5);
+  float laminarDeflect = signY * nearDeck * 1.55 * (1.0 - uBlunt * 0.45);
 
-  // Swirling alternating Karman vortex street behind blunt deck when uBlunt -> 1
-  float vortexPhase = (uv.x - 0.48) * 16.0 - uTime * 7.8 + aSeed * 6.28318;
-  float curlY = sin(vortexPhase) * 3.8 * lee * uBlunt;
-  float curlZ = cos(vortexPhase) * 1.8 * lee * uBlunt;
-  float flutterKick = sin(uTime * 5.2 + aSeed * 3.14) * uTwist * 6.0 * lee;
+  // Alternating swirling Karman vortex street peeling off the leeward (+Z foreground!) edge in Blunt mode
+  float vortexPhase = (flowU - 0.46) * 16.5 - uTime * 7.8 + aSeed * 6.28318;
+  float curlY = sin(vortexPhase) * 3.4 * lee * uBlunt;
+  float curlZ = cos(vortexPhase) * 1.5 * lee * uBlunt;
+  float flutterKick = sin(uTime * 5.2 + aSeed * 3.14) * uTwist * 5.5 * lee;
 
   p.y += laminarDeflect + curlY + flutterKick;
   p.z += curlZ;
@@ -80,12 +81,14 @@ varying float vTurbulence;
 
 void main() {
   if (uOpacity <= 0.01) discard;
-  float dash = smoothstep(0.15, 0.85, 0.5 + 0.5 * sin(vUv.x * 28.0 - uTime * 11.5));
-  float edgeFade = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+  float flowU = 1.0 - vUv.x;
+  float dash = smoothstep(0.22, 0.85, 0.5 + 0.5 * sin(flowU * 26.0 - uTime * 11.0));
+  float edgeFade = smoothstep(0.0, 0.16, flowU) * smoothstep(1.0, 0.80, flowU);
   float widthFade = 1.0 - abs(vUv.y - 0.5) * 2.0;
-  vec3 col = mix(uLaminarColor, uVortexColor, clamp(vTurbulence * 1.25, 0.0, 1.0));
-  float alpha = edgeFade * pow(max(widthFade, 0.0), 0.7) * (0.28 + 0.72 * dash) * uOpacity;
-  gl_FragColor = vec4(col * 1.35, alpha);
+  vec3 col = mix(uLaminarColor, uVortexColor, clamp(vTurbulence * 1.3, 0.0, 1.0));
+  // Subtle crisp airflow ribbon (never overpowering neon washout)
+  float alpha = edgeFade * pow(max(widthFade, 0.0), 1.1) * (0.24 + 0.76 * dash) * uOpacity;
+  gl_FragColor = vec4(col * 1.15, alpha);
 }
 `;
 
@@ -164,9 +167,9 @@ export function createForceVisualizers(scene, suspXs) {
       legSleeve.position.set(tx, 59.0, tz);
       compGroup.add(legSleeve);
     }
-    // Submerged caisson compression column (y = 10..-35.5)
+    // Fitted box compression sheath around submerged concrete caisson (visibly wraps front & sides down to bedrock!)
     const caissonSleeve = new THREE.Mesh(
-      new THREE.CylinderGeometry(7.8, 9.6, 45.0, 20, 1, true),
+      new THREE.BoxGeometry(14.5, 44.5, 20.3),
       compMat
     );
     caissonSleeve.position.set(tx, -13.0, 0);
@@ -211,16 +214,16 @@ export function createForceVisualizers(scene, suspXs) {
   bedrockRing.position.set(-GEO.TOWER_X, -35.55, 0);
   root.add(bedrockRing);
 
-  // 4. Anchorage Equilibrium Opposing 3D Arrows inside West Anchorage Cutaway
+  // 4. Anchorage Equilibrium Opposing 3D Arrows positioned cleanly in front of the West Anchorage Cutaway
   const anchorForceGroup = new THREE.Group();
   anchorForceGroup.visible = false;
-  const pullArrow = makeArrow3D(8.5, PALETTE.tension);
-  pullArrow.group.position.set(-196.5, 22.8, 9.4);
-  pullArrow.group.rotation.z = 0.36; // Pulls upward-right along side-span main cable!
+  const pullArrow = makeArrow3D(7.2, PALETTE.tension);
+  pullArrow.group.position.set(-196.5, 21.0, 10.6);
+  pullArrow.group.rotation.z = 0.42; // Pulls upward-right toward main span cable!
 
-  const resistArrow = makeArrow3D(8.5, PALETTE.compression);
-  resistArrow.group.position.set(-206.0, 20.0, 9.4);
-  resistArrow.group.rotation.z = Math.PI + 0.16; // Anchors firmly back into bedrock!
+  const resistArrow = makeArrow3D(7.2, PALETTE.compression);
+  resistArrow.group.position.set(-207.0, 17.5, 10.6);
+  resistArrow.group.rotation.z = Math.PI + 0.1; // Anchors firmly back into cliffside concrete & rock!
   anchorForceGroup.add(pullArrow.group, resistArrow.group);
   root.add(anchorForceGroup);
 
@@ -244,20 +247,19 @@ export function createForceVisualizers(scene, suspXs) {
     side: THREE.DoubleSide,
   });
 
-  // Build 18 sculpted airflow ribbons distributed across x = -28..+28 and y offsets around deck
-  const ribbonXs = [-24, -14, -5, 4, 14, 24];
-  const ribbonYs = [-2.6, -1.1, 0.5, 2.0];
+  // Sculpted thin crisp airflow ribbons distributed cleanly across deck cross-section
+  const ribbonXs = [-20, -10, 0, 10, 20];
+  const ribbonYs = [-2.2, -0.7, 0.8, 2.2];
   let seedIdx = 0;
   for (const rx of ribbonXs) {
     for (const ry of ribbonYs) {
-      const geo = new THREE.PlaneGeometry(54, 0.58, 56, 1);
-      // Orient plane length along Z (from -26 to +28), face visible from angled camera
+      const geo = new THREE.PlaneGeometry(48, 0.3, 56, 1);
       geo.rotateY(Math.PI / 2);
       const count = geo.attributes.position.count;
       const seeds = new Float32Array(count).fill((seedIdx * 0.37) % 1.0);
       geo.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
       const mesh = new THREE.Mesh(geo, streamMat);
-      mesh.position.set(rx, GEO.DECK_Y - 1.1 + ry, 2.0);
+      mesh.position.set(rx, GEO.DECK_Y - 1.1 + ry, 3.0);
       windGroup.add(mesh);
       seedIdx++;
     }
@@ -362,7 +364,7 @@ export function createForceVisualizers(scene, suspXs) {
       streamMat.uniforms.uTime.value = t;
       streamMat.uniforms.uBlunt.value = state.bluntFactor;
       streamMat.uniforms.uTwist.value = deckTwistAt(0, t);
-      streamMat.uniforms.uOpacity.value = state.windDemoActive * 0.85;
+      streamMat.uniforms.uOpacity.value = state.windDemoActive * 0.62;
     }
   }
 

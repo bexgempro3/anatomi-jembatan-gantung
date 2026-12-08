@@ -124,30 +124,19 @@ export function buildTowerAssembly(mats) {
   caisson.receiveShadow = true;
   tower.add(caisson);
 
-  // Tidal marine pier pedestal above waterline (y = -1.5 .. 10.5) with cutwater bevels
-  const pierShape = new THREE.Shape();
-  pierShape.moveTo(-6.2, -9.8);
-  pierShape.lineTo(6.2, -9.8);
-  pierShape.lineTo(7.4, -7.2);
-  pierShape.lineTo(7.4, 7.2);
-  pierShape.lineTo(6.2, 9.8);
-  pierShape.lineTo(-6.2, 9.8);
-  pierShape.lineTo(-7.4, 7.2);
-  pierShape.lineTo(-7.4, -7.2);
-  pierShape.closePath();
-  const pierGeo = new THREE.ExtrudeGeometry(pierShape, {
-    depth: 11.8,
-    bevelEnabled: true,
-    bevelThickness: 0.35,
-    bevelSize: 0.35,
-    bevelSegments: 2,
-  });
-  pierGeo.rotateX(-Math.PI / 2);
-  const pier = new THREE.Mesh(pierGeo, mats.concreteWet);
-  pier.position.set(0, -1.4, 0);
+  // Tidal marine pier pedestal above waterline (y = -1.5 .. 10.5) using clean normalized UVs
+  const pier = new THREE.Mesh(new RoundedBoxGeometry(14.8, 12.2, 20.6, 3, 0.55), mats.concreteWet);
+  pier.position.set(0, 4.6, 0);
   pier.castShadow = true;
   pier.receiveShadow = true;
   tower.add(pier);
+
+  // Sculpted concrete tidal cutwater caps on ±Z faces
+  const cap = new THREE.Mesh(new RoundedBoxGeometry(15.6, 1.3, 21.4, 2, 0.22), mats.concrete);
+  cap.position.set(0, 10.35, 0);
+  cap.castShadow = true;
+  cap.receiveShadow = true;
+  tower.add(cap);
 
   // 2. Twin Stepped Tapered Steel Legs (z = ±7.6, y = 10.5 .. 106.6)
   const tiers = [
@@ -325,37 +314,19 @@ export function buildCableCutawayAssembly(mats) {
     group.add(ring);
   }
 
-  // Retractable outer galvanized protective wrapping sleeve (slides right/splits slightly on peel)
-  const sleeveRadius = 0.72;
+  // Solid opaque retractable outer galvanized protective sleeve + precision cutaway collar ring
+  const sleeveRadius = 0.73;
   const sleeveLen = 5.4;
-  const topSleeveGeo = new THREE.CylinderGeometry(
-    sleeveRadius,
-    sleeveRadius,
-    sleeveLen,
-    28,
-    1,
-    true,
-    -Math.PI * 0.5,
-    Math.PI
-  );
-  topSleeveGeo.rotateZ(Math.PI / 2);
-  const topSleeveMat = mats.cableSteel.clone();
-  topSleeveMat.side = THREE.DoubleSide;
-  const topSleeve = new THREE.Mesh(topSleeveGeo, topSleeveMat);
-
-  const botSleeveGeo = new THREE.CylinderGeometry(
-    sleeveRadius,
-    sleeveRadius,
-    sleeveLen,
-    28,
-    1,
-    true,
-    Math.PI * 0.5,
-    Math.PI
-  );
-  botSleeveGeo.rotateZ(Math.PI / 2);
-  const botSleeve = new THREE.Mesh(botSleeveGeo, topSleeveMat);
-  group.add(topSleeve, botSleeve);
+  const sleeveGroup = new THREE.Group();
+  const sleeveGeo = new THREE.CylinderGeometry(sleeveRadius, sleeveRadius, sleeveLen, 32, 1, false);
+  sleeveGeo.rotateZ(Math.PI / 2);
+  const sleeveMesh = new THREE.Mesh(sleeveGeo, mats.cableSteel);
+  sleeveMesh.castShadow = true;
+  const cutLip = new THREE.Mesh(new THREE.TorusGeometry(sleeveRadius, 0.055, 12, 32), mats.saddleSteel);
+  cutLip.rotation.y = Math.PI / 2;
+  cutLip.position.x = -sleeveLen * 0.5;
+  sleeveGroup.add(sleeveMesh, cutLip);
+  group.add(sleeveGroup);
 
   // Heavy bolted vermilion cast-steel Cable Band Clamp at left end (x = -3.0)
   const clampGroup = new THREE.Group();
@@ -383,13 +354,8 @@ export function buildCableCutawayAssembly(mats) {
   group.add(clampGroup);
 
   function setPeel(peel) {
-    // Clean mechanical peel: upper shell retracts backward & lifts slightly, lower shell retracts opposite
-    topSleeve.position.set(peel * 3.8, peel * 0.55, peel * 0.35);
-    topSleeve.rotation.x = -peel * 0.48;
-    botSleeve.position.set(peel * 2.6, -peel * 0.25, -peel * 0.2);
-    botSleeve.rotation.x = peel * 0.25;
-    topSleeveMat.opacity = Math.max(0.15, 1.0 - peel * 0.55);
-    topSleeveMat.transparent = peel > 0.02;
+    // Clean solid machined steel sleeve sliding smoothly backward to expose internal wire strands
+    sleeveGroup.position.set(peel * 4.75, 0, 0);
   }
 
   return { group, setPeel };
@@ -491,88 +457,89 @@ export function buildDeckSegmentMesh(mats, length = 10.05) {
 }
 
 /**
- * Massive cliffside concrete anchorage block with animated cutaway wall revealing
- * the grooved splay saddle, 15 diverging steel strands, and buried eyebar anchor chains.
+ * Massive cliffside concrete anchorage block seated strictly BENEATH the roadway deck
+ * (world y = 8..27.0 so traffic rolls cleanly ON TOP of the anchorage roof with zero clipping!)
+ * revealing the grooved splay saddle, 15 diverging steel strands, and buried eyebars.
  */
 export function buildAnchorageAssembly(mats, side = -1) {
   const root = new THREE.Group();
-  // Build in local coordinates centered around splay saddle entry at x = 0, base y = 0 (world y = ANCHOR_TERRACE_Y = 14)
+  // Local base y = 0 sits at world y = GEO.ANCHOR_BASE_Y (8.0); top roof sits at local y = 19.0 (world y = 27.0)
   // Local +X points toward the bridge span (inward), local -X points deeper into the cliff!
-  const L = 32; // x from -32 to 0
+  const L = 34; // x from -34 to 0
   const W = 22; // z from -11 to +11
-  const H = 22; // y from 0 to 22 (world y = 14..36)
+  const H = 19.0; // world y = 8.0 .. 27.0 (cleanly supports DECK_Y - DECK_H = 27.1!)
 
-  // Deep concrete foundation skirt extending down into headland rock (y = -12..0)
-  const skirt = new THREE.Mesh(new THREE.BoxGeometry(L + 2, 12, W + 2), mats.concrete);
-  skirt.position.set(-L * 0.5, -6, 0);
+  // Deep concrete foundation skirt anchored deep into coastal cliff rock (local y = -10..0)
+  const skirt = new THREE.Mesh(new THREE.BoxGeometry(L + 2, 10, W + 2), mats.concrete);
+  skirt.position.set(-L * 0.5, -5, 0);
   root.add(skirt);
 
-  // Heavy solid rear dead-weight reaction block (x = -32..-17) — stays solid during cutaway!
-  const rearMass = new THREE.Mesh(new RoundedBoxGeometry(16, H, W, 2, 0.25), mats.concrete);
-  rearMass.position.set(-24, H * 0.5, 0);
+  // Heavy solid rear dead-weight reaction block (x = -34..-17.5)
+  const rearMass = new THREE.Mesh(new RoundedBoxGeometry(16.5, H, W, 2, 0.25), mats.concrete);
+  rearMass.position.set(-25.75, H * 0.5, 0);
   rearMass.castShadow = true;
   rearMass.receiveShadow = true;
   root.add(rearMass);
 
-  // Back half (-Z) solid chamber wall & floor slab & top roof cap
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(17, H, 13.0), mats.concrete);
-  backWall.position.set(-8.5, H * 0.5, -4.5);
+  // Back half (-Z) solid chamber wall, floor slab, and heavy concrete roof deck supporting the highway above
+  const backWall = new THREE.Mesh(new THREE.BoxGeometry(17.5, H, 13.0), mats.concrete);
+  backWall.position.set(-8.75, H * 0.5, -4.5);
   backWall.castShadow = true;
   backWall.receiveShadow = true;
   root.add(backWall);
 
-  const floorSlab = new THREE.Mesh(new THREE.BoxGeometry(17, 3.0, 9.0), mats.concrete);
-  floorSlab.position.set(-8.5, 1.5, 6.5);
+  const floorSlab = new THREE.Mesh(new THREE.BoxGeometry(17.5, 2.6, 9.0), mats.concrete);
+  floorSlab.position.set(-8.75, 1.3, 6.5);
   floorSlab.receiveShadow = true;
   root.add(floorSlab);
 
-  const roofDeck = new THREE.Mesh(new THREE.BoxGeometry(17, 3.2, 9.0), mats.concrete);
-  roofDeck.position.set(-8.5, H - 1.6, 6.5);
+  const roofDeck = new THREE.Mesh(new THREE.BoxGeometry(17.5, 2.8, 9.0), mats.concrete);
+  roofDeck.position.set(-8.75, H - 1.4, 6.5);
   roofDeck.castShadow = true;
+  roofDeck.receiveShadow = true;
   root.add(roofDeck);
 
-  // Front cable entry portal facade (x = -1.2..0) with crisp chamfered collar around cable entry
-  const portalWall = new THREE.Mesh(new THREE.BoxGeometry(2.0, H, 9.0), mats.concrete);
-  portalWall.position.set(-1.0, H * 0.5, 6.5);
+  // Front cable entry portal facade (x = -1.6..0)
+  const portalWall = new THREE.Mesh(new THREE.BoxGeometry(1.8, H, 9.0), mats.concrete);
+  portalWall.position.set(-0.9, H * 0.5, 6.5);
   portalWall.castShadow = true;
   root.add(portalWall);
 
-  // Dark cutaway chamber backdrop behind internal strands for crisp figure-ground contrast
-  const chamberBack = new THREE.Mesh(new THREE.BoxGeometry(14.6, 15.6, 0.5), mats.concreteCut);
-  chamberBack.position.set(-9.2, 10.8, 2.25);
+  // Dark cutaway chamber interior backdrop for crisp contrast behind gleaming fanned steel strands
+  const chamberBack = new THREE.Mesh(new THREE.BoxGeometry(15.6, 13.6, 0.5), mats.concreteCut);
+  chamberBack.position.set(-9.6, 9.4, 2.25);
   root.add(chamberBack);
 
-  // Internal Cast-Steel Splay Saddle (local x = -2.5, y = 6.5, z = +7.6)
-  const splayX = -2.5;
-  const splayY = GEO.SPLAY_Y - GEO.ANCHOR_TERRACE_Y; // 20.5 - 14.0 = 6.5
+  // Internal Cast-Steel Splay Saddle at world y = GEO.SPLAY_Y (20.5 -> local y = 12.5)
+  const splayX = -2.4;
+  const splayY = GEO.SPLAY_Y - GEO.ANCHOR_BASE_Y; // 20.5 - 8.0 = 12.5
   const splayZ = GEO.CABLE_Z;
-  const splayPedestal = new THREE.Mesh(new RoundedBoxGeometry(3.4, splayY - 1.5, 2.8, 2, 0.12), mats.concrete);
-  splayPedestal.position.set(splayX, (splayY - 1.5) * 0.5 + 1.5, splayZ);
+  const splayPedestal = new THREE.Mesh(new RoundedBoxGeometry(3.2, splayY - 2.4, 2.8, 2, 0.12), mats.concrete);
+  splayPedestal.position.set(splayX, 2.6 + (splayY - 2.4) * 0.5, splayZ);
   root.add(splayPedestal);
 
-  const splaySaddle = new THREE.Mesh(new RoundedBoxGeometry(3.2, 1.6, 2.6, 2, 0.14), mats.saddleSteel);
+  const splaySaddle = new THREE.Mesh(new RoundedBoxGeometry(3.2, 1.5, 2.6, 2, 0.14), mats.saddleSteel);
   splaySaddle.position.set(splayX, splayY, splayZ);
   splaySaddle.castShadow = true;
   root.add(splaySaddle);
 
-  // Heavy rear steel Anchor Reaction Girder embedded inside rear concrete mass
-  const anchorBeam = new THREE.Mesh(new THREE.BoxGeometry(2.0, 9.8, 5.2), mats.saddleSteel);
-  anchorBeam.position.set(-16.2, 6.4, splayZ);
+  // Heavy rear steel Anchor Reaction Girder embedded inside solid rear concrete mass
+  const anchorBeam = new THREE.Mesh(new THREE.BoxGeometry(2.2, 11.4, 5.4), mats.saddleSteel);
+  anchorBeam.position.set(-16.6, 8.6, splayZ);
   root.add(anchorBeam);
 
   // 15 Diverging High-Tensile Steel Strands + Buried Steel Eyebar Chains fanning from splay saddle!
   const up = new THREE.Vector3(0, 1, 0);
-  const pStart = new THREE.Vector3(splayX, splayY + 0.1, splayZ);
+  const pStart = new THREE.Vector3(splayX, splayY, splayZ);
   const rows = 5;
   const cols = 3;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const targetY = 2.6 + r * 1.95;
-      const targetZ = splayZ + (c - 1) * 1.35;
-      const pMid = new THREE.Vector3(-12.2, targetY + 0.8, targetZ);
-      const pEnd = new THREE.Vector3(-16.0, targetY, targetZ);
+      const targetY = 3.6 + r * 2.15;
+      const targetZ = splayZ + (c - 1) * 1.3;
+      const pMid = new THREE.Vector3(-12.2, targetY + 0.65, targetZ);
+      const pEnd = new THREE.Vector3(-16.4, targetY, targetZ);
 
-      // Strand rod from splay saddle to eyebar pin
       const dir1 = pMid.clone().sub(pStart);
       const len1 = dir1.length();
       const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, len1, 8), mats.strandBright);
@@ -580,46 +547,42 @@ export function buildAnchorageAssembly(mats, side = -1) {
       strand.quaternion.setFromUnitVectors(up, dir1.normalize());
       root.add(strand);
 
-      // Heavy steel Eyebar link & pin socket locking into concrete reaction beam
       const dir2 = pEnd.clone().sub(pMid);
       const len2 = dir2.length();
-      const eyebar = new THREE.Mesh(new THREE.BoxGeometry(0.16, len2, 0.42), mats.eyebarSteel);
+      const eyebar = new THREE.Mesh(new THREE.BoxGeometry(0.18, len2, 0.44), mats.eyebarSteel);
       eyebar.position.copy(pMid).addScaledVector(dir2, 0.5);
       eyebar.quaternion.setFromUnitVectors(up, dir2.normalize());
       root.add(eyebar);
 
-      // Pinned clevis knuckle
-      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.56, 10), mats.towerSteel);
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.58, 10), mats.towerSteel);
       pin.rotation.x = Math.PI / 2;
       pin.position.copy(pMid);
       root.add(pin);
     }
   }
 
-  // Animated Cutaway Outer Front Wall (+Z cover) that slides open smoothly during S9!
+  // Animated Cutaway Outer Front Wall (+Z cover) sliding cleanly aside during S9!
   const cutawayWall = new THREE.Group();
   const coverMat = mats.concrete.clone();
-  const coverMesh = new THREE.Mesh(new RoundedBoxGeometry(15.2, 16.0, 1.4, 2, 0.12), coverMat);
-  coverMesh.position.set(-9.2, 10.8, 10.35);
+  const coverMesh = new THREE.Mesh(new RoundedBoxGeometry(15.8, 13.8, 1.4, 2, 0.12), coverMat);
+  coverMesh.position.set(-9.6, 9.4, 10.35);
   coverMesh.castShadow = true;
   coverMesh.receiveShadow = true;
   cutawayWall.add(coverMesh);
 
-  // Subtle architectural cut-border accent around opening frame
   const trimMat = new THREE.MeshStandardMaterial({ color: 0x3b444e, roughness: 0.7 });
-  const trimTop = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.4, 0.4), trimMat);
-  trimTop.position.set(-9.2, 18.8, 10.95);
-  const trimBot = new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.4, 0.4), trimMat);
-  trimBot.position.set(-9.2, 2.9, 10.95);
+  const trimTop = new THREE.Mesh(new THREE.BoxGeometry(15.8, 0.38, 0.42), trimMat);
+  trimTop.position.set(-9.6, 16.3, 10.95);
+  const trimBot = new THREE.Mesh(new THREE.BoxGeometry(15.8, 0.38, 0.42), trimMat);
+  trimBot.position.set(-9.6, 2.55, 10.95);
   root.add(trimTop, trimBot, cutawayWall);
 
-  // Mirror East anchorage cleanly
   if (side > 0) {
     root.scale.x = -1;
   }
 
   function setSlice(slice) {
-    cutawayWall.position.set(0, slice * 2.5, slice * 12.5);
+    cutawayWall.position.set(0, slice * 1.8, slice * 12.5);
     coverMat.transparent = slice > 0.02;
     coverMat.opacity = Math.max(0, 1.0 - slice * 1.15);
     cutawayWall.visible = slice < 0.92;
@@ -760,11 +723,11 @@ export function createBridge(scene, tex) {
   eastTower.position.set(GEO.TOWER_X, 0, 0);
   root.add(westTower, eastTower);
 
-  // 2. Cliffside Concrete Anchorage Blocks at x = ±195 (seated parametrically on ANCHOR_TERRACE_Y = 14)
+  // 2. Cliffside Concrete Anchorage Blocks at x = ±195 (seated cleanly beneath roadway deck at y = 8..27)
   const westAnchorage = buildAnchorageAssembly(mats, -1);
-  westAnchorage.group.position.set(-GEO.ANCHOR_X, GEO.ANCHOR_TERRACE_Y, 0);
+  westAnchorage.group.position.set(-GEO.ANCHOR_X, GEO.ANCHOR_BASE_Y, 0);
   const eastAnchorage = buildAnchorageAssembly(mats, 1);
-  eastAnchorage.group.position.set(GEO.ANCHOR_X, GEO.ANCHOR_TERRACE_Y, 0);
+  eastAnchorage.group.position.set(GEO.ANCHOR_X, GEO.ANCHOR_BASE_Y, 0);
   root.add(westAnchorage.group, eastAnchorage.group);
 
   // 3. Articulated Bridge Road Deck (40 segments across x = -200..+200 + approach spans to ±260)

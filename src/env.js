@@ -85,9 +85,11 @@ varying float vWaveH;
 
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  float w1 = sin(wp.x * 0.045 + uTime * 1.35) * cos(wp.z * 0.038 + uTime * 0.95);
-  float w2 = sin(wp.x * 0.095 - wp.z * 0.08 + uTime * 1.9) * 0.45;
-  float h = (w1 + w2) * 0.42 * uChop;
+  // Multi-angled non-orthogonal swells (zero grid zebra stripes)
+  float w1 = sin(wp.x * 0.032 + wp.z * 0.047 + uTime * 1.15);
+  float w2 = sin(-wp.x * 0.061 + wp.z * 0.039 + uTime * 1.65) * 0.55;
+  float w3 = sin(wp.x * 0.095 + wp.z * 0.082 - uTime * 2.05) * 0.28;
+  float h = (w1 + w2 + w3) * 0.34 * uChop;
   wp.y += h;
   vWaveH = h;
   vWorldPos = wp.xyz;
@@ -98,6 +100,7 @@ void main() {
 const WATER_FRAG = /* glsl */ `
 uniform vec3 uDeepColor;
 uniform vec3 uShallowColor;
+uniform vec3 uSkyZenith;
 uniform vec3 uSkyHorizon;
 uniform vec3 uSunColor;
 uniform vec3 uSunDir;
@@ -116,36 +119,48 @@ void main() {
   }
 
   vec3 viewDir = normalize(cameraPosition - vWorldPos);
-  // Crisp analytic multi-frequency wave normal
-  float nx =
-    cos(vWorldPos.x * 0.14 + uTime * 1.8) * 0.16 +
-    cos(vWorldPos.x * 0.33 - vWorldPos.z * 0.24 + uTime * 2.5) * 0.10;
-  float nz =
-    sin(vWorldPos.z * 0.16 + uTime * 1.5) * 0.16 +
-    sin(vWorldPos.x * 0.27 + vWorldPos.z * 0.31 - uTime * 2.2) * 0.10;
-  vec3 N = normalize(vec3(nx * uChop, 1.0, nz * uChop));
+  vec2 p = vWorldPos.xz;
 
-  float fresnel = pow(1.0 - max(dot(viewDir, N), 0.0), 3.6);
-  float shoreDist = smoothstep(140.0, 174.0, abs(vWorldPos.x));
-  vec3 baseCol = mix(uDeepColor, uShallowColor, clamp(0.28 + shoreDist * 0.58 + vWaveH * 0.25, 0.0, 1.0));
-  vec3 col = mix(baseCol, uSkyHorizon * 0.92, clamp(fresnel * 0.72, 0.0, 0.78));
+  // 6 non-orthogonal fine maritime wave ripples (crisp realistic coastal water, zero stripe bands)
+  float gx = 0.0;
+  float gz = 0.0;
+  float a1 = dot(p, vec2(0.11, 0.07)) + uTime * 1.3;
+  float a2 = dot(p, vec2(-0.09, 0.16)) + uTime * 1.7;
+  float a3 = dot(p, vec2(0.27, -0.19)) - uTime * 2.1;
+  float a4 = dot(p, vec2(0.41, 0.33)) + uTime * 2.6;
+  float a5 = dot(p, vec2(-0.68, 0.52)) - uTime * 3.2;
+  float a6 = dot(p, vec2(1.05, -0.84)) + uTime * 3.9;
 
-  // Sun specular shimmer path on bay waves
+  gx += cos(a1) * 0.075 - cos(a2) * 0.065 + cos(a3) * 0.055 + cos(a4) * 0.042 - cos(a5) * 0.028 + cos(a6) * 0.02;
+  gz += cos(a1) * 0.048 + cos(a2) * 0.092 - cos(a3) * 0.044 + cos(a4) * 0.036 + cos(a5) * 0.024 - cos(a6) * 0.018;
+
+  vec3 N = normalize(vec3(gx * (0.85 + 0.55 * uChop), 1.0, gz * (0.85 + 0.55 * uChop)));
+
+  float fresnel = pow(1.0 - max(dot(viewDir, N), 0.0), 4.0);
+  float shoreDist = smoothstep(138.0, 174.0, abs(vWorldPos.x));
+  vec3 baseCol = mix(uDeepColor, uShallowColor, clamp(0.24 + shoreDist * 0.54 + vWaveH * 0.18, 0.0, 1.0));
+
+  // Reflect cool coastal sky zenith blended softly with horizon so water stays authentic marine blue-teal
+  vec3 reflSky = mix(uSkyZenith * 1.05, uSkyHorizon * 0.85, 0.38);
+  vec3 col = mix(baseCol, reflSky, clamp(fresnel * 0.62, 0.04, 0.62));
+
+  // Crisp sun / twilight glitter path across wave facets
   vec3 H = normalize(normalize(uSunDir) + viewDir);
-  float spec = pow(max(dot(N, H), 0.0), 110.0) * 1.25 + pow(max(dot(N, H), 0.0), 22.0) * 0.22;
-  col += uSunColor * spec;
+  float specTight = pow(max(dot(N, H), 0.0), 180.0) * 1.65;
+  float specBroad = pow(max(dot(N, H), 0.0), 28.0) * 0.18;
+  col += uSunColor * (specTight + specBroad);
 
-  // Storm whitecaps + subtle shoreline foam
-  float whitecap = smoothstep(0.42, 0.72, vWaveH * 1.1 + uChop * 0.22) * smoothstep(0.7, 1.25, uChop);
-  float shoreFoam = smoothstep(161.0, 168.0, abs(vWorldPos.x)) * (0.45 + 0.45 * sin(vWorldPos.z * 0.35 + uTime * 2.4));
-  col = mix(col, vec3(0.86, 0.92, 0.96), clamp(whitecap * 0.5 + shoreFoam * 0.45, 0.0, 0.75));
+  // Subtle storm whitecaps & coastal shoreline surf
+  float whitecap = smoothstep(0.32, 0.66, vWaveH * 1.15 + uChop * 0.2) * smoothstep(0.68, 1.2, uChop);
+  float shoreFoam = smoothstep(159.0, 167.0, abs(vWorldPos.x)) * (0.45 + 0.45 * sin(vWorldPos.z * 0.42 + uTime * 2.5));
+  col = mix(col, vec3(0.84, 0.91, 0.96), clamp(whitecap * 0.52 + shoreFoam * 0.48, 0.0, 0.72));
 
   // Exponential distance fog matching scene FogExp2
   float dist = length(cameraPosition - vWorldPos);
   float fogF = 1.0 - exp(-pow(dist * uFogDensity, 2.0));
   col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));
 
-  gl_FragColor = vec4(col, 0.96);
+  gl_FragColor = vec4(col, 0.97);
 }
 `;
 
@@ -204,46 +219,57 @@ function buildHeadland(side, tex) {
 
 function buildDistantHorizonMountains() {
   const group = new THREE.Group();
-  const rng = mulberry32(707);
 
-  // Layered misty coastal ridges wrapping the far bay horizon so sky never hits empty void
-  const configs = [
-    { z: -520, radius: 660, height: 115, color: 0x526b82, seed: 11 },
-    { z: -380, radius: 520, height: 74, color: 0x455c70, seed: 23 },
-    { z: 540, radius: 680, height: 96, color: 0x4f667c, seed: 37 },
+  // Genuine 3D sculpted distant coastal mountain ranges (soft atmospheric ridges, never flat cardboard!)
+  const ranges = [
+    { z: -470, width: 1150, depth: 190, maxH: 78, colorLow: 0x3b5368, colorHigh: 0x5c758c, seed: 1.2 },
+    { z: -340, width: 920, depth: 140, maxH: 44, colorLow: 0x32495c, colorHigh: 0x4c6579, seed: 3.7 },
+    { z: 510, width: 1100, depth: 170, maxH: 64, colorLow: 0x395166, colorHigh: 0x587188, seed: 6.1 },
   ];
 
-  for (const cfg of configs) {
-    const segs = 90;
-    const shape = new THREE.Shape();
-    shape.moveTo(-cfg.radius, -12);
-    for (let i = 0; i <= segs; i++) {
-      const u = i / segs;
-      const x = (u - 0.5) * 2 * cfg.radius;
-      const edgeFade = Math.sin(u * Math.PI);
-      const h =
-        (Math.sin(u * 13.0 + cfg.seed) * 0.42 +
-          Math.cos(u * 29.0 + cfg.seed * 1.7) * 0.24 +
-          Math.sin(u * 53.0 + rng() * 0.2) * 0.1 +
-          0.62) *
-        cfg.height *
-        Math.pow(edgeFade, 0.55);
-      shape.lineTo(x, Math.max(0, h));
-    }
-    shape.lineTo(cfg.radius, -12);
-    shape.closePath();
+  const cLow = new THREE.Color();
+  const cHigh = new THREE.Color();
+  const cTmp = new THREE.Color();
 
-    const geo = new THREE.ShapeGeometry(shape);
+  for (const r of ranges) {
+    const geo = new THREE.PlaneGeometry(r.width, r.depth, 72, 16);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    const cols = new Float32Array(pos.count * 3);
+    cLow.setHex(r.colorLow);
+    cHigh.setHex(r.colorHigh);
+
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const ux = x / (r.width * 0.5); // -1..1
+      const uz = z / (r.depth * 0.5); // -1..1
+      const envX = Math.max(0, Math.cos(ux * Math.PI * 0.5));
+      const envZ = Math.max(0, Math.cos(uz * Math.PI * 0.5));
+      const ridge =
+        Math.sin(x * 0.011 + r.seed) * 0.35 +
+        Math.cos(x * 0.023 - z * 0.018 + r.seed * 1.9) * 0.25 +
+        Math.sin(x * 0.049 + z * 0.032) * 0.12 +
+        0.55;
+      const y = -4.0 + Math.max(0, ridge) * r.maxH * Math.pow(envX, 0.7) * Math.pow(envZ, 0.9);
+      pos.setY(i, y);
+
+      cTmp.copy(cLow).lerp(cHigh, Math.min(1, Math.max(0, y / r.maxH)));
+      cols[i * 3] = cTmp.r;
+      cols[i * 3 + 1] = cTmp.g;
+      cols[i * 3 + 2] = cTmp.b;
+    }
+    geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+    geo.computeVertexNormals();
+
     const mat = new THREE.MeshStandardMaterial({
-      color: cfg.color,
+      vertexColors: true,
       roughness: 0.96,
       metalness: 0.0,
-      side: THREE.DoubleSide,
     });
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(0, -2, cfg.z);
-    if (cfg.z > 0) m.rotation.y = Math.PI;
-    group.add(m);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(0, 0, r.z);
+    group.add(mesh);
   }
   return group;
 }
@@ -473,22 +499,35 @@ function buildUnderwaterCutaway(tex) {
   );
   bedLine.position.set(cx, -35.75, 13.25);
 
-  // Floating underwater suspended motes for continuous Freeze-Camera motion
+  // Soft circular underwater bokeh motes (zero hard square pixels)
+  const moteCanvas = document.createElement("canvas");
+  moteCanvas.width = 32;
+  moteCanvas.height = 32;
+  const mCtx = moteCanvas.getContext("2d");
+  const mg = mCtx.createRadialGradient(16, 16, 1, 16, 16, 15);
+  mg.addColorStop(0, "rgba(186, 232, 248, 0.95)");
+  mg.addColorStop(0.5, "rgba(140, 208, 232, 0.45)");
+  mg.addColorStop(1, "rgba(140, 208, 232, 0)");
+  mCtx.fillStyle = mg;
+  mCtx.fillRect(0, 0, 32, 32);
+  const moteTex = new THREE.CanvasTexture(moteCanvas);
+
   const rng = mulberry32(414);
-  const pCount = 130;
+  const pCount = 110;
   const pArr = new Float32Array(pCount * 3);
   for (let i = 0; i < pCount; i++) {
-    pArr[i * 3] = cx + (rng() - 0.5) * 48;
-    pArr[i * 3 + 1] = -2 - rng() * 26;
-    pArr[i * 3 + 2] = 6 + rng() * 14;
+    pArr[i * 3] = cx + (rng() - 0.5) * 52;
+    pArr[i * 3 + 1] = -2 - rng() * 28;
+    pArr[i * 3 + 2] = 6 + rng() * 16;
   }
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute("position", new THREE.BufferAttribute(pArr, 3));
   const pMat = new THREE.PointsMaterial({
-    color: 0x9bd7eb,
-    size: 0.36,
+    map: moteTex,
+    size: 0.95,
     transparent: true,
-    opacity: 0.58,
+    depthWrite: false,
+    opacity: 0.55,
   });
   const motes = new THREE.Points(pGeo, pMat);
 
@@ -527,6 +566,7 @@ export function createCoastalWorld(scene, tex) {
   const waterUniforms = {
     uDeepColor: { value: new THREE.Color(0x0d2f44) },
     uShallowColor: { value: new THREE.Color(0x1f627a) },
+    uSkyZenith: { value: new THREE.Color(0x3a78ad) },
     uSkyHorizon: { value: new THREE.Color(0xe6c8a8) },
     uSunColor: { value: new THREE.Color(0xffe1b8) },
     uSunDir: { value: new THREE.Vector3(0.5, 0.4, 0.5) },
@@ -580,6 +620,7 @@ export function createCoastalWorld(scene, tex) {
 
     waterUniforms.uDeepColor.value.copy(mood.waterDeep);
     waterUniforms.uShallowColor.value.copy(mood.waterShallow);
+    waterUniforms.uSkyZenith.value.copy(mood.skyZenith);
     waterUniforms.uSkyHorizon.value.copy(mood.skyHorizon);
     waterUniforms.uSunColor.value.copy(mood.sunColor);
     waterUniforms.uSunDir.value.copy(mood.sunDir);
@@ -589,8 +630,8 @@ export function createCoastalWorld(scene, tex) {
     waterUniforms.uFogColor.value.copy(mood.fogColor);
     waterUniforms.uFogDensity.value = mood.fogDensity;
 
-    // Move cargo ship cleanly through main span channel (x = 22)
-    ship.position.set(22, Math.sin(state.t * 1.4) * 0.25 * mood.waveChop, state.shipZ);
+    // Move cargo ship cleanly through West bay channel (x = -46) so it stars in S1 opening & S12 twilight!
+    ship.position.set(-46, Math.sin(state.t * 1.4) * 0.25 * mood.waveChop, state.shipZ);
     ship.rotation.z = Math.sin(state.t * 1.1) * 0.018 * mood.waveChop;
     ship.rotation.x = Math.cos(state.t * 0.9) * 0.008 * mood.waveChop;
     wakeMat.uniforms.uTime.value = state.t;

@@ -162,8 +162,8 @@ async function boot() {
     qaFloor.scale.setScalar(maxDim * 0.9);
     qaFloor.position.set(qaCenter.x, qaBox.min.y - 0.05, qaCenter.z);
 
-    // Compute clean framing distance for 9:16 portrait aspect
-    const dist = Math.max(qaSize.y * 1.15, Math.max(qaSize.x, qaSize.z) * 1.9) * 0.92;
+    // Compute clean framing distance for 9:16 portrait aspect (zero top/bottom crop on tall tower)
+    const dist = Math.max(qaSize.y * 1.48, Math.max(qaSize.x, qaSize.z) * 2.15) * 0.96;
     const look = qaCenter.clone();
     if (view === "front") {
       qaCamera.position.set(look.x, look.y + qaSize.y * 0.06, look.z + dist);

@@ -28,17 +28,19 @@ export function createOverlay(canvas, cues) {
   const ctx = canvas.getContext("2d");
   const _proj = new THREE.Vector3();
 
-  function drawShadowText(text, x, y, { align = "center", fill = PALETTE.textLight, blur = 14, shadowAlpha = 0.88 } = {}) {
+  function drawShadowText(text, x, y, { align = "center", fill = PALETTE.textLight, blur = 12, shadowAlpha = 0.9, strokeW = 3.2 } = {}) {
     ctx.textAlign = align;
-    ctx.shadowColor = `rgba(7, 17, 27, ${shadowAlpha})`;
+    ctx.lineJoin = "round";
+    ctx.shadowColor = `rgba(6, 15, 24, ${shadowAlpha})`;
     ctx.shadowBlur = blur;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 2;
+    if (strokeW > 0) {
+      ctx.strokeStyle = "rgba(6, 15, 24, 0.78)";
+      ctx.lineWidth = strokeW;
+      ctx.strokeText(text, x, y);
+    }
     ctx.fillStyle = fill;
-    ctx.fillText(text, x, y);
-    // Crisp secondary micro-outline pass for legibility over bright sunlit clouds
-    ctx.shadowBlur = 4;
-    ctx.shadowOffsetY = 1;
     ctx.fillText(text, x, y);
     ctx.shadowColor = "transparent";
     ctx.shadowBlur = 0;
@@ -145,8 +147,9 @@ export function createOverlay(canvas, cues) {
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // Crisp 1.5px hairline bent leader line from 3D anchor dot -> label underline
-      const elbowX = ax + (lx - ax) * 0.45;
+      // Floating Swiss editorial callout text (centered safely away from frame edges, zero bulky card boxes)
+      const labelX = clamp(lx, w * 0.14, w * 0.56);
+      const elbowX = ax + (labelX - ax) * 0.45;
       const elbowY = ly + 10;
       const dx1 = elbowX - ax;
       const dy1 = elbowY - ay;
@@ -161,7 +164,7 @@ export function createOverlay(canvas, cues) {
       ctx.moveTo(ax, ay);
       ctx.lineTo(ax + dx1 * p1, ay + dy1 * p1);
       if (p2 > 0) {
-        const endX = lx + (lx >= ax ? 110 : -110);
+        const endX = clamp(elbowX + 210, elbowX + 120, w * 0.92);
         ctx.lineTo(elbowX + (endX - elbowX) * p2, elbowY);
       }
       ctx.stroke();
@@ -178,16 +181,14 @@ export function createOverlay(canvas, cues) {
       ctx.stroke();
       ctx.shadowBlur = 0;
 
-      // Floating Swiss editorial callout text (zero bulky boxed card!)
-      const align = lx >= ax ? "left" : "right";
-      const tx = lx >= ax ? elbowX + 6 : elbowX - 6;
+      const tx = clamp(elbowX + 6, w * 0.08, w * 0.48);
       ctx.textBaseline = "bottom";
-      ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
-      drawShadowText(c.title, tx, ly + 4, { align, fill: PALETTE.textLight, blur: 12, shadowAlpha: 0.92 });
+      ctx.font = '800 21px "Plus Jakarta Sans", sans-serif';
+      drawShadowText(c.title, tx, ly + 4, { align: "left", fill: PALETTE.textLight, blur: 10, shadowAlpha: 0.92, strokeW: 3.4 });
 
       ctx.textBaseline = "top";
-      ctx.font = '500 15px "JetBrains Mono", monospace';
-      drawShadowText(c.sub, tx, ly + 16, { align, fill: c.accent === "#F8FAFC" ? "#DCE8F2" : c.accent, blur: 10, shadowAlpha: 0.92 });
+      ctx.font = '500 14.5px "JetBrains Mono", monospace';
+      drawShadowText(c.sub, tx, ly + 16, { align: "left", fill: c.accent === "#F8FAFC" ? "#E2EDF7" : c.accent, blur: 10, shadowAlpha: 0.95, strokeW: 3.0 });
 
       ctx.restore();
     }
@@ -208,42 +209,45 @@ export function createOverlay(canvas, cues) {
       (1 - smoothstep(active.end - 0.14, active.end, t));
     if (fade <= 0.01) return;
 
-    // Auto-wrap neatly to <= 2 balanced lines for 9:16 portrait readability
+    // Balanced 1-2 line wrapping (zero orphan 1-word 3rd lines!)
     ctx.save();
     ctx.globalAlpha = fade;
-    ctx.font = '700 27px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 25px "Plus Jakarta Sans", sans-serif';
     ctx.textBaseline = "middle";
-    const maxWidth = w * 0.84;
+    const maxWidth = w * 0.86;
 
-    const rawLines = active.text.split("\n");
+    const flatText = active.text.replace(/\s+/g, " ").trim();
     const lines = [];
-    for (const rl of rawLines) {
-      if (ctx.measureText(rl).width <= maxWidth) {
-        lines.push(rl);
-      } else {
-        const words = rl.split(" ");
-        let cur = "";
-        for (const wd of words) {
-          const cand = cur ? `${cur} ${wd}` : wd;
-          if (ctx.measureText(cand).width > maxWidth && cur) {
-            lines.push(cur);
-            cur = wd;
-          } else {
-            cur = cand;
-          }
+    if (ctx.measureText(flatText).width <= maxWidth) {
+      lines.push(flatText);
+    } else {
+      const words = flatText.split(" ");
+      let bestSplit = Math.ceil(words.length / 2);
+      let bestScore = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const l1 = words.slice(0, i).join(" ");
+        const l2 = words.slice(i).join(" ");
+        const w1 = ctx.measureText(l1).width;
+        const w2 = ctx.measureText(l2).width;
+        const overflow = Math.max(0, w1 - maxWidth) + Math.max(0, w2 - maxWidth);
+        const score = overflow * 10 + Math.abs(w1 - w2);
+        if (score < bestScore) {
+          bestScore = score;
+          bestSplit = i;
         }
-        if (cur) lines.push(cur);
       }
+      lines.push(words.slice(0, bestSplit).join(" "), words.slice(bestSplit).join(" "));
     }
 
-    const lineH = 36;
-    const baseY = h * 0.855 - ((lines.length - 1) * lineH) * 0.5;
+    const lineH = 34;
+    const baseY = h * 0.86 - ((lines.length - 1) * lineH) * 0.5;
     for (let i = 0; i < lines.length; i++) {
       drawShadowText(lines[i], w * 0.5, baseY + i * lineH, {
         align: "center",
         fill: PALETTE.textLight,
-        blur: 16,
+        blur: 14,
         shadowAlpha: 0.96,
+        strokeW: 3.8,
       });
     }
     ctx.restore();

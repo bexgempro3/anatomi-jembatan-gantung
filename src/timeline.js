@@ -17,7 +17,8 @@ export const GEO = {
   CABLE_MID_Y: 35.0,
   CABLE_Z: 7.6,
   ANCHOR_X: 195,
-  ANCHOR_TERRACE_Y: 14.0,
+  ANCHOR_BASE_Y: 8.0,
+  ANCHOR_TERRACE_Y: 8.5,
   SPLAY_X: 197.5,
   SPLAY_Y: 20.5,
   SUSPENDER_STEP: 10,
@@ -67,14 +68,14 @@ export function groundY(x, z) {
   const rearSlope = smoothstep(225, 310, ax) * 24.0;
   let y = baseCliff + shoulderT * (22.0 + Math.sin(z * 0.045) * 4.5) + rearSlope + ripple * (0.8 + shoulderT);
 
-  // Flatten engineered terrace directly under anchorage footprint (|x| in [190..232], |z| < 18)
-  const flatX = smoothstep(184, 193, ax) * (1 - smoothstep(228, 240, ax));
+  // Flatten engineered terrace directly under anchorage footprint (|x| in [190..234], |z| < 18)
+  const flatX = smoothstep(184, 193, ax) * (1 - smoothstep(230, 244, ax));
   const flatZ = 1 - smoothstep(13, 21, az);
   const terraceBlend = flatX * flatZ;
   y = lerp(y, GEO.ANCHOR_TERRACE_Y, terraceBlend);
 
-  // Roadway approach cut behind anchorage (|x| > 222, |z| < 11) cleanly meets DECK_Y
-  const roadCutX = smoothstep(218, 232, ax);
+  // Roadway approach cut behind anchorage (|x| > 226, |z| < 11) cleanly meets DECK_Y
+  const roadCutX = smoothstep(224, 238, ax);
   const roadCutZ = 1 - smoothstep(9, 16, az);
   y = lerp(y, GEO.DECK_Y - 1.2, roadCutX * roadCutZ);
 
@@ -252,8 +253,8 @@ export function getWorldState(tRaw) {
   const windIntensity =
     smoothstep(62.1, 64.2, t) * (1 - smoothstep(74.6, 77.2, t));
 
-  // Cargo ship smoothly passes under main span during S1..S2 and appears far down-bay in S12
-  const shipZ = lerp(-78, 175, t / DUR);
+  // Cargo ship glides right under West span during S1..S2 and sails out into bay by S12
+  const shipZ = lerp(-24, 118, t / DUR);
 
   return {
     t,
@@ -341,9 +342,9 @@ export const CALLOUTS = [
     start: 45.6,
     end: 49.8,
     title: "FONDASI CAISSON",
-    sub: "Bertumpu langsung di batuan dasar",
-    anchor: [-105, -24, 5.5],
-    boxNorm: [0.54, 0.64],
+    sub: "Bertumpu di batuan dasar",
+    anchor: [-105, -24, 7.5],
+    boxNorm: [0.46, 0.62],
     accent: "#FF9F1C",
   },
   {
@@ -352,8 +353,8 @@ export const CALLOUTS = [
     end: 61.2,
     title: "BLOK BETON JANGKAR",
     sub: "Menahan tarikan horizontal kabel",
-    anchor: [-204, 21.5, 6.0],
-    boxNorm: [0.52, 0.23],
+    anchor: [-204, 17.5, 7.6],
+    boxNorm: [0.48, 0.2],
     accent: "#FF9F1C",
   },
   {

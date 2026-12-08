@@ -1,0 +1,9 @@
+{
+  "size": "720x1280",
+  "styleref": {
+    "sheet": "style-ref.jpg",
+    "frames": [3.0, 29.8, 67.0, 78.0],
+    "scale": 0.75,
+    "cols": 2
+  }
+}

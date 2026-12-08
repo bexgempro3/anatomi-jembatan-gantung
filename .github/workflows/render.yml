@@ -60,8 +60,9 @@ jobs:
       - name: Install Python audio deps
         run: pip install -q -r audio/requirements.txt
 
-      - name: Export events and build synced audio mix
+      - name: Fetch CC0 SFX, export events, and build synced audio mix
         run: |
+          bash scripts/fetch-sfx.sh
           node scripts/events.mjs . --size 720x1280 --angle swiftshader --out audio/events.json
           python3 audio/mix.py
 

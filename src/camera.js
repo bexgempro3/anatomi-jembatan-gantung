@@ -24,15 +24,15 @@ export function updateCamera(cam, state) {
 
   switch (shotId) {
     case "S1": {
-      // Low bay-to-sky hero crane looking up across cargo ship, road deck, and West Tower crown
+      // Hero bay-to-tower vertical establishing shot: West Tower crown, main span, truck & cargo ship in bay!
       setShotCam(
         cam,
-        -34, 10.5, 96,
-        -48, 22.0, 82,
-        -52, 42.0, 0,
-        -60, 52.0, 0,
+        -18, 16.0, 134,
+        -32, 24.0, 116,
+        -76, 48.0, 0,
+        -80, 52.0, 0,
         shotU,
-        62, 58
+        64, 60
       );
       break;
     }
@@ -124,14 +124,13 @@ export function updateCamera(cam, state) {
 
     case "S8": {
       // Waterline Split Cutaway plunge: chase Amber compression down tower -> underwater bedrock caisson
-      // Two-phase vertical descent: fast follow down tower (0..0.38), smooth settle on bedrock caisson (0.38..1)
       const plungeU = smoothstep(0.0, 0.72, shotU);
       const settleU = smoothstep(0.55, 1.0, shotU);
-      const camX = lerp(-80, -90, plungeU) + lerp(0, -6, settleU);
-      const camY = lerp(54.0, -14.5, easeInOutCubic(plungeU)) + lerp(0, -4.0, settleU);
-      const camZ = lerp(58.0, 48.0, plungeU) + lerp(0, 6.0, settleU);
-      const tgtY = lerp(34.0, -17.5, easeInOutCubic(plungeU)) + lerp(0, -3.5, settleU);
-      cam.fov = lerp(52, 54, plungeU);
+      const camX = lerp(-80, -89, plungeU) + lerp(0, -5, settleU);
+      const camY = lerp(56.0, -14.0, easeInOutCubic(plungeU)) + lerp(0, -3.0, settleU);
+      const camZ = lerp(62.0, 58.0, plungeU) + lerp(0, 6.0, settleU);
+      const tgtY = lerp(34.0, -16.5, easeInOutCubic(plungeU)) + lerp(0, -2.5, settleU);
+      cam.fov = lerp(52, 56, plungeU);
       cam.position.set(camX, camY, camZ);
       cam.lookAt(-105, tgtY, 1.5);
       cam.updateProjectionMatrix();
@@ -139,15 +138,15 @@ export function updateCamera(cam, state) {
     }
 
     case "S9": {
-      // Golden-hour Cliffside Earth-Slice revealing splay saddle, fanned strands, and buried eyebars
+      // Golden-hour Cliffside Earth-Slice revealing splay saddle, fanned strands, and traffic rolling cleanly ON TOP
       setShotCam(
         cam,
-        -178, 35.0, 50.0,
-        -202, 24.5, 31.5,
-        -204, 23.0, 6.5,
-        -206, 21.8, 6.5,
+        -176, 27.0, 52.0,
+        -201, 18.8, 35.5,
+        -204, 18.5, 6.5,
+        -205, 18.0, 6.5,
         shotU,
-        48, 44
+        48, 45
       );
       break;
     }
@@ -183,15 +182,15 @@ export function updateCamera(cam, state) {
 
     case "S12":
     default: {
-      // Grand twilight vertical crane pull-back over full bay, beacons, and balanced force glow
+      // Grand sapphire-and-gold twilight crane reveal framing West Tower crown, glowing cables, deck & bay!
       setShotCam(
         cam,
-        24, 35.0, 48,
-        -56, 62.0, 174,
-        -6, 33.0, 0,
-        -18, 46.0, 0,
+        14, 38.0, 96,
+        -22, 62.0, 196,
+        -52, 40.0, 0,
+        -68, 48.0, 0,
         shotU,
-        50, 58
+        54, 62
       );
       break;
     }
