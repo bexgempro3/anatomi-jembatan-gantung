@@ -1,0 +1,239 @@
+name: Render Film
+
+on:
+  workflow_dispatch:
+    inputs:
+      chunks:
+        description: "Number of parallel render chunks (max 16)"
+        required: false
+        default: "16"
+        type: string
+      crf:
+        description: "x264 CRF quality"
+        required: false
+        default: "22"
+        type: string
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      total_frames: ${{ steps.plan.outputs.total_frames }}
+      dur: ${{ steps.plan.outputs.dur }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "audio/requirements.txt"
+
+      - name: Install system deps
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package.json') }}
+
+      - name: Install Playwright chromium-headless-shell
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright-core install chromium-headless-shell
+
+      - name: Install Python audio deps
+        run: pip install -q -r audio/requirements.txt
+
+      - name: Export events and build synced audio mix
+        run: |
+          node scripts/events.mjs . --size 720x1280 --angle swiftshader --out audio/events.json
+          python3 audio/mix.py
+
+      - name: Compute render chunk matrix
+        id: plan
+        env:
+          REQ_CHUNKS: ${{ inputs.chunks || '16' }}
+        run: |
+          node -e '
+            import fs from "node:fs";
+            const ev = JSON.parse(fs.readFileSync("audio/events.json", "utf8"));
+            const dur = Number(ev.dur);
+            if (!(dur > 0)) throw new Error("Invalid window.DUR in events.json");
+            const fps = 24;
+            const total = Math.max(1, Math.ceil(dur * fps));
+            const maxChunks = Math.min(16, Math.max(1, Number(process.env.REQ_CHUNKS) || 16), total);
+            const per = Math.ceil(total / maxChunks);
+            const chunks = [];
+            for (let i = 0; i < maxChunks; i++) {
+              const start = i * per;
+              const end = Math.min(total, start + per);
+              if (start >= end) break;
+              chunks.push({ idx: String(i).padStart(2, "0"), start, end });
+            }
+            const out = process.env.GITHUB_OUTPUT;
+            fs.appendFileSync(out, `matrix=${JSON.stringify(chunks)}\n`);
+            fs.appendFileSync(out, `total_frames=${total}\n`);
+            fs.appendFileSync(out, `dur=${dur.toFixed(3)}\n`);
+            console.log(`Planned ${chunks.length} chunks for ${total} frames (${dur.toFixed(2)}s @ 24fps)`);
+          '
+
+      - name: Upload audio bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-audio
+          path: |
+            audio/events.json
+            audio/mix.wav
+          retention-days: 1
+
+  render:
+    needs: bundle
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.bundle.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install system deps
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package.json') }}
+
+      - name: Install Playwright chromium-headless-shell
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright-core install chromium-headless-shell
+
+      - name: Render chunk ${{ matrix.chunk.idx }}
+        run: |
+          node scripts/render-chunk.mjs . \
+            --start-frame ${{ matrix.chunk.start }} \
+            --end-frame ${{ matrix.chunk.end }} \
+            --fps 24 \
+            --size 720x1280 \
+            --crf ${{ inputs.crf || '22' }} \
+            --preset fast \
+            --angle swiftshader \
+            --out out/chunks/chunk_${{ matrix.chunk.idx }}.mp4
+
+      - name: Upload chunk ${{ matrix.chunk.idx }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk.idx }}
+          path: out/chunks/chunk_${{ matrix.chunk.idx }}.mp4
+          retention-days: 1
+
+  merge:
+    needs: [bundle, render]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Download all video chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: chunks
+          merge-multiple: true
+
+      - name: Download audio bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: bundle-audio
+          path: audio
+
+      - name: Concatenate chunks and mux loudnorm audio once
+        run: |
+          mkdir -p out
+          ls -1 chunks/chunk_*.mp4 | sort | awk '{print "file '\''" $0 "'\''"}' > list.txt
+          cat list.txt
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy -movflags +faststart out/video_only.mp4
+
+          # Two-pass EBU R128 loudnorm (-14 LUFS, TP=-1.0)
+          LN_JSON=$(ffmpeg -hide_banner -i audio/mix.wav \
+            -af "loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json" -f null - 2>&1 \
+            | awk '/^\{/{flag=1} flag{print} /^\}/{flag=0}')
+          echo "$LN_JSON"
+
+          AF=$(node -e '
+            const raw = process.argv[1];
+            let af = "aformat=sample_rates=48000:channel_layouts=stereo,apad";
+            try {
+              const m = JSON.parse(raw);
+              if (Number.isFinite(Number(m.input_i)) && Number(m.input_i) > -70) {
+                af = `loudnorm=I=-14:TP=-1.0:LRA=11:linear=true:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset},aformat=sample_rates=48000:channel_layouts=stereo,apad`;
+              }
+            } catch {}
+            console.log(af);
+          ' "$LN_JSON")
+
+          ffmpeg -y -loglevel error \
+            -i out/video_only.mp4 \
+            -i audio/mix.wav \
+            -map 0:v:0 -map 1:a:0 \
+            -c:v copy \
+            -af "$AF" \
+            -c:a aac -b:a 160k -ar 48000 -ac 2 \
+            -shortest -movflags +faststart \
+            out/film.mp4
+
+      - name: Verify final streams, black frames, and loudness
+        run: |
+          {
+            echo "=== FFPROBE ==="
+            ffprobe -v error -show_entries format=duration,size \
+              -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels \
+              -of json out/film.mp4
+            echo "=== BLACKDETECT & LOUDNESS ==="
+            ffmpeg -i out/film.mp4 \
+              -vf "blackdetect=d=0.5:pix_th=0.05" \
+              -af "volumedetect,ebur128=framelog=quiet" \
+              -f null - 2>&1 | grep -E "black_start|max_volume|mean_volume|I:|Peak:" || true
+          } | tee out/verify.txt
+
+      - name: Upload final film
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-film
+          path: |
+            out/film.mp4
+            out/verify.txt
+            audio/events.json
+            audio/mix.wav
+          retention-days: 1

@@ -1,0 +1,115 @@
+name: QA and Look-Dev
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "QA task to run"
+        required: true
+        default: "lookdev"
+        type: choice
+        options:
+          - sfx
+          - lookdev
+          - audio-qa
+          - styleref
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install system deps
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        if: inputs.task != 'sfx'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package.json') }}
+
+      - name: Install Playwright chromium-headless-shell
+        if: inputs.task != 'sfx' && steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright-core install chromium-headless-shell
+
+      - name: Setup Python for audio mix
+        if: inputs.task == 'audio-qa'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "audio/requirements.txt"
+
+      - name: Install Python audio deps
+        if: inputs.task == 'audio-qa'
+        run: pip install -q -r audio/requirements.txt
+
+      - name: Fetch CC0 SFX
+        if: inputs.task == 'sfx'
+        run: bash scripts/fetch-sfx.sh
+
+      - name: Upload CC0 SFX
+        if: inputs.task == 'sfx'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-sfx
+          path: assets/sfx/
+          retention-days: 1
+
+      - name: Render Look-Dev and Asset QA
+        if: inputs.task == 'lookdev'
+        run: node scripts/still.mjs . --plan out/lookdev/plan.json --size 720x1280 --angle swiftshader
+
+      - name: Upload Look-Dev sheets
+        if: inputs.task == 'lookdev'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-lookdev
+          path: out/lookdev/
+          retention-days: 1
+
+      - name: Export events, mix stereo audio, and render Contact-Sheet QA
+        if: inputs.task == 'audio-qa'
+        run: |
+          node scripts/events.mjs . --size 720x1280 --angle swiftshader --out audio/events.json
+          python3 audio/mix.py
+          node scripts/still.mjs . --plan out/qa/plan.json --size 720x1280 --angle swiftshader
+
+      - name: Upload QA sheets and audio mix
+        if: inputs.task == 'audio-qa'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-sheets
+          path: |
+            out/qa/
+            audio/events.json
+            audio/mix.wav
+          retention-days: 1
+
+      - name: Render 2x2 style-ref.jpg
+        if: inputs.task == 'styleref'
+        run: node scripts/still.mjs . --plan out/lookdev/styleref-plan.json --size 720x1280 --angle swiftshader
+
+      - name: Upload style-ref.jpg
+        if: inputs.task == 'styleref'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-styleref
+          path: style-ref.jpg
+          retention-days: 1

@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+.sfx-cache/
+audio/.tts-cache.json
+audio/.groq-cache.json
+out/chunks/
+out/gha-*/
+out/film.mp4
+*.tmp
+__pycache__/
+.DS_Store
